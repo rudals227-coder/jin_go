@@ -34,7 +34,7 @@ const tap = (label: string) => {
   fireEvent.pointerUp(svg, at)
 }
 
-async function start(over: Partial<GameSetup> = {}, moves: string[] = []) {
+async function start(over: Partial<GameSetup> = {}, moves: string[] = [], waitBoard = true) {
   const kid = await createProfile('아이', '🐯')
   const dad = await createProfile('아빠', '🐻')
   await updateAppSettings({ lastProfileId: kid.id })
@@ -51,7 +51,7 @@ async function start(over: Partial<GameSetup> = {}, moves: string[] = []) {
       </MemoryRouter>
     </ProfileProvider>,
   )
-  await screen.findByTestId('board')
+  if (waitBoard) await screen.findByTestId('board')
 }
 
 it('goes home when there is no current game', async () => {
@@ -154,4 +154,10 @@ it('a double tap on 한 판 더 starts only one new game', async () => {
   await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   await vi.waitFor(async () => expect((await loadCurrentGame())?.moves).toEqual([]))
   expect(screen.queryAllByTestId('stone-b')).toHaveLength(0)
+})
+
+it('goes home when the saved game is broken', async () => {
+  await start({}, ['c3', 'c3'], false)
+  expect(await screen.findByText('HOME')).toBeTruthy()
+  expect(await loadCurrentGame()).toBeUndefined()
 })

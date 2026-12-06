@@ -164,3 +164,6 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .mbtn.main { background: var(--accent); border-color: var(--accent); color: #fff; }
 .mbtn.main small { color: #fde7cf; }
 .mbtn.resume { background: #fff7ed; border-color: #f5d08a; }
+
+/* ---- one-line notice (e.g. a saved game that could not be loaded) ---- */
+.notice { margin: 0; padding: 10px 14px; border-radius: 14px; background: #fff7ed; border: 1.5px solid #fdba74; color: #9a3412; font-size: 0.95rem; text-align: center; }

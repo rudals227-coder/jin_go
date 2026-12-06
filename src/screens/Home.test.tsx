@@ -80,3 +80,11 @@ it('practice is shown but disabled', async () => {
   renderHome()
   expect((await screen.findByRole('button', { name: /연습/ })).hasAttribute('disabled')).toBe(true)
 })
+
+it('tells once that the saved game could not be loaded', async () => {
+  const { kid, dad } = await family()
+  await saveCurrentGame(setupOf(kid.id, dad.id), ['c3', 'c3'])
+  renderHome()
+  expect((await screen.findByRole('status')).textContent).toBe('이어 둘 대국을 불러오지 못했어요')
+  expect(screen.queryByRole('button', { name: /이어 두기/ })).toBeNull()
+})

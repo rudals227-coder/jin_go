@@ -1,3 +1,4 @@
+import { replay } from '@engine';
 import { db, type AppSettings, type CurrentGame, type GameRecord, type GameSetup, type Profile } from './db';
 
 export const MAX_PROFILES = 5;
@@ -92,6 +93,19 @@ export async function saveCurrentGame(setup: GameSetup, moves: string[]): Promis
 
 export function loadCurrentGame(): Promise<CurrentGame | undefined> {
   return db.currentGame.get('current');
+}
+
+/** The saved game, or null if there is none or its moves no longer replay (it is then deleted). */
+export async function loadResumableGame(): Promise<{ game: CurrentGame | null; dropped: boolean }> {
+  const game = await loadCurrentGame();
+  if (!game) return { game: null, dropped: false };
+  try {
+    replay(game.setup.size, game.moves);
+    return { game, dropped: false };
+  } catch {
+    await clearCurrentGame();
+    return { game: null, dropped: true };
+  }
 }
 
 export async function clearCurrentGame(): Promise<void> {

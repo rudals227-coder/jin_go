@@ -6,7 +6,7 @@ import { josa } from '../lib/korean'
 import { illegalMessage } from '../lib/messages'
 import { playSound } from '../lib/sound'
 import type { CurrentGame, GameSetup, Profile } from '../lib/storage/db'
-import { clearCurrentGame, getAppSettings, headToHead, loadCurrentGame, saveCurrentGame } from '../lib/storage/repo'
+import { clearCurrentGame, getAppSettings, headToHead, loadResumableGame, saveCurrentGame } from '../lib/storage/repo'
 import { useGameSession } from '../game/useGameSession'
 import { useCurrentProfile } from '../state/ProfileContext'
 
@@ -20,9 +20,9 @@ export default function GamePlay() {
   useEffect(() => {
     let alive = true
     void (async () => {
-      const game = await loadCurrentGame()
+      const { game, dropped } = await loadResumableGame()
       if (!alive) return
-      if (!game) { navigate('/home', { replace: true }); return }
+      if (!game) { navigate('/home', { replace: true, state: dropped ? { resumeFailed: true } : null }); return }
       const [record, settings] = await Promise.all([
         headToHead(game.setup.blackProfileId, game.setup.whiteProfileId), getAppSettings(),
       ])

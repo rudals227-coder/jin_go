@@ -1,17 +1,27 @@
 import { useEffect, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import InstallGuide from '../components/InstallGuide'
 import { josa } from '../lib/korean'
 import type { CurrentGame } from '../lib/storage/db'
-import { loadCurrentGame } from '../lib/storage/repo'
+import { loadResumableGame } from '../lib/storage/repo'
 import { useCurrentProfile } from '../state/ProfileContext'
 
 export default function Home() {
   const { profile, profiles, ready } = useCurrentProfile()
   const navigate = useNavigate()
+  const location = useLocation()
   const [game, setGame] = useState<CurrentGame | null>(null)
+  // Set when the saved game was unreadable — here or on the game screen, which sends us back with
+  // { resumeFailed } in history state. The state is cleared so a reload does not repeat the notice.
+  const [resumeFailed, setResumeFailed] = useState(
+    () => (location.state as { resumeFailed?: boolean } | null)?.resumeFailed === true)
 
-  useEffect(() => { void loadCurrentGame().then(g => setGame(g ?? null)) }, [])
+  useEffect(() => {
+    if (resumeFailed) navigate('/home', { replace: true, state: null })
+    void loadResumableGame().then(r => { setGame(r.game); if (r.dropped) setResumeFailed(true) })
+    // Runs once on mount.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   if (!ready) return null
   if (!profile) return <Navigate to="/" replace />
@@ -34,6 +44,7 @@ export default function Home() {
         </Link>
         <Link to="/settings" className="icon-btn" aria-label="설정">⚙</Link>
       </header>
+      {resumeFailed ? <p role="status" className="notice">이어 둘 대국을 불러오지 못했어요</p> : null}
       <nav className="menu">
         {game ? (
           <button className="mbtn resume" onClick={() => navigate('/game/play')}>

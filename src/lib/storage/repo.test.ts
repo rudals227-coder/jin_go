@@ -1,7 +1,7 @@
 import { db, type GameSetup } from './db';
 import {
   addGameRecord, clearCurrentGame, createProfile, deleteProfile, getAppSettings, headToHead,
-  listProfiles, loadCurrentGame, renameProfile, saveCurrentGame, setProfileAvatar, updateAppSettings,
+  listProfiles, loadCurrentGame, loadResumableGame, renameProfile, saveCurrentGame, setProfileAvatar, updateAppSettings,
 } from './repo';
 
 beforeEach(() => db.delete().then(() => db.open()));
@@ -100,3 +100,21 @@ it('changes a profile avatar', async () => {
   await setProfileAvatar(p.id, '🦊')
   expect((await listProfiles())[0].avatar).toBe('🦊')
 })
+
+it('drops a saved game whose moves cannot be replayed', async () => {
+  await saveCurrentGame(mk('a', 'b'), ['c3', 'c3']);
+  expect(await loadResumableGame()).toEqual({ game: null, dropped: true });
+  expect(await loadCurrentGame()).toBeUndefined();
+  await saveCurrentGame(mk('a', 'b'), ['c3', 'z9']);
+  expect((await loadResumableGame()).dropped).toBe(true);
+});
+
+it('keeps a readable saved game', async () => {
+  await saveCurrentGame(mk('a', 'b'), ['c3', 'c2']);
+  const r = await loadResumableGame();
+  expect(r.dropped).toBe(false);
+  expect(r.game?.moves).toEqual(['c3', 'c2']);
+  expect(await loadResumableGame()).toMatchObject({ dropped: false });
+  await clearCurrentGame();
+  expect(await loadResumableGame()).toEqual({ game: null, dropped: false });
+});
