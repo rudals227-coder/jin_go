@@ -81,3 +81,16 @@ it('saves, loads and clears the current game with updatedAt', async () => {
   await clearCurrentGame();
   expect(await loadCurrentGame()).toBeUndefined();
 });
+
+it('creates profiles where crypto.randomUUID is missing (plain http on the LAN)', async () => {
+  const original = crypto.randomUUID
+  Object.defineProperty(crypto, 'randomUUID', { value: undefined, configurable: true })
+  try {
+    const a = await createProfile('아이', '🐯')
+    const b = await createProfile('아빠', '🐻')
+    expect(a.id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(a.id).not.toBe(b.id)
+  } finally {
+    Object.defineProperty(crypto, 'randomUUID', { value: original, configurable: true })
+  }
+})

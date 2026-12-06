@@ -2,6 +2,16 @@ import { db, type AppSettings, type CurrentGame, type GameRecord, type GameSetup
 
 export const MAX_PROFILES = 5;
 
+/** UUID v4. crypto.randomUUID exists only in secure contexts, so plain http (LAN testing) falls back. */
+function newId(): string {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40;
+  b[8] = (b[8] & 0x3f) | 0x80;
+  const h = Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+}
+
 export class ProfileError extends Error {
   code: 'limit' | 'empty-name';
   constructor(code: 'limit' | 'empty-name') {
@@ -21,7 +31,7 @@ export async function createProfile(name: string, avatar: string): Promise<Profi
   if (!trimmed) throw new ProfileError('empty-name');
   return db.transaction('rw', db.profiles, async () => {
     if ((await db.profiles.count()) >= MAX_PROFILES) throw new ProfileError('limit');
-    const profile: Profile = { id: crypto.randomUUID(), name: trimmed, avatar, createdAt: Date.now() };
+    const profile: Profile = { id: newId(), name: trimmed, avatar, createdAt: Date.now() };
     await db.profiles.add(profile);
     return profile;
   });
