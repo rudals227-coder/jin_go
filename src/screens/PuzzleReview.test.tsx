@@ -63,7 +63,9 @@ it('replays a wrong answer on the board and resets', async () => {
   await kid()
   show()
   await userEvent.click(await screen.findByRole('button', { name: '▶ 재생 b2' }))
-  expect(screen.getAllByTestId('move-number')).toHaveLength(2)
+  expect(screen.getAllByTestId('move-number').length).toBeGreaterThan(0)
+  expect(screen.queryAllByTestId('mark-ok')).toHaveLength(0)
+  await waitFor(() => expect(screen.getAllByTestId('move-number')).toHaveLength(2))
   await waitFor(() => expect(screen.queryAllByTestId('move-number')).toHaveLength(0))
 })
 
