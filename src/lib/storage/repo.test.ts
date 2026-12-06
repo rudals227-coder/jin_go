@@ -1,7 +1,7 @@
 import { db, type GameSetup } from './db';
 import {
   addGameRecord, clearCurrentGame, createProfile, deleteProfile, getAppSettings, headToHead,
-  listProfiles, loadCurrentGame, renameProfile, saveCurrentGame, updateAppSettings,
+  listProfiles, loadCurrentGame, renameProfile, saveCurrentGame, setProfileAvatar, updateAppSettings,
 } from './repo';
 
 beforeEach(() => db.delete().then(() => db.open()));
@@ -93,4 +93,10 @@ it('creates profiles where crypto.randomUUID is missing (plain http on the LAN)'
   } finally {
     Object.defineProperty(crypto, 'randomUUID', { value: original, configurable: true })
   }
+})
+
+it('changes a profile avatar', async () => {
+  const p = await createProfile('아이', '🐯')
+  await setProfileAvatar(p.id, '🦊')
+  expect((await listProfiles())[0].avatar).toBe('🦊')
 })

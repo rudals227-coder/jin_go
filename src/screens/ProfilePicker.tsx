@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { createProfile, deleteProfile, MAX_PROFILES, ProfileError, renameProfile } from '../lib/storage/repo'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import type { Profile } from '../lib/storage/db'
+import { createProfile, deleteProfile, MAX_PROFILES, ProfileError, renameProfile, setProfileAvatar } from '../lib/storage/repo'
 import { useCurrentProfile } from '../state/ProfileContext'
 
 export const AVATARS = ['🐯', '🐻', '🐰', '🦊', '🐼', '🐸', '🐧', '🦁']
@@ -10,91 +11,119 @@ function errorText(e: unknown): string {
   return '저장하지 못했어요'
 }
 
+type Editor = { kind: 'add' } | { kind: 'edit'; profile: Profile }
+
 export default function ProfilePicker() {
   const { profile, profiles, ready, select, refresh } = useCurrentProfile()
   const navigate = useNavigate()
-  const [adding, setAdding] = useState(false)
-  const [name, setName] = useState('')
-  const [avatar, setAvatar] = useState(AVATARS[0])
-  const [editing, setEditing] = useState<string | null>(null)
-  const [editName, setEditName] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [params] = useSearchParams()
+  const [editing, setEditing] = useState(params.get('edit') === '1')
+  const [editor, setEditor] = useState<Editor | null>(null)
 
-  const choose = async (id: string) => {
-    await select(id)
+  if (!ready) return null
+  const inEdit = editing && profiles.length > 0
+
+  const choose = async (p: Profile) => {
+    if (inEdit) { setEditor({ kind: 'edit', profile: p }); return }
+    await select(p.id)
     navigate('/home')
   }
-  const add = async (e: FormEvent) => {
-    e.preventDefault()
-    try {
-      await createProfile(name, avatar)
-      setAdding(false); setName(''); setAvatar(AVATARS[0]); setError(null)
-      await refresh()
-    } catch (err) { setError(errorText(err)) }
-  }
-  const rename = async (e: FormEvent, id: string) => {
-    e.preventDefault()
-    try {
-      await renameProfile(id, editName)
-      setEditing(null); setError(null)
-      await refresh()
-    } catch (err) { setError(errorText(err)) }
-  }
-  const remove = async (id: string, pname: string) => {
-    if (!window.confirm(`"${pname}" 프로필과 기록을 지울까요?`)) return
-    await deleteProfile(id)
+  const remove = async (p: Profile) => {
+    if (!window.confirm(`"${p.name}" 프로필과 기록을 지울까요?`)) return
+    await deleteProfile(p.id)
     await refresh()
   }
 
-  if (!ready) return null
   return (
-    <main className="screen">
-      <h1>누가 둘까요?</h1>
-      <ul className="profile-list">
+    <main className="screen picker">
+      <header className="picker-top">
+        {profiles.length > 0 ? (
+          <button type="button" className={`corner${inEdit ? ' on' : ''}`} onClick={() => setEditing(e => !e)}>
+            {inEdit ? '완료' : '✎ 편집'}
+          </button>
+        ) : null}
+        <h1>{inEdit ? '프로필 편집' : '누가 할까요?'}</h1>
+      </header>
+
+      <ul className="card-grid">
         {profiles.map(p => (
-          <li key={p.id} className={`profile-card${profile?.id === p.id ? ' selected' : ''}`}>
-            {editing === p.id ? (
-              <form className="row" onSubmit={e => rename(e, p.id)}>
-                <input aria-label="새 이름" value={editName} maxLength={12} autoFocus
-                  onChange={e => setEditName(e.target.value)} />
-                <button type="submit">저장</button>
-                <button type="button" onClick={() => setEditing(null)}>취소</button>
-              </form>
-            ) : (
+          <li key={p.id} className="card-slot">
+            <button type="button" className={`pcard${!inEdit && profile?.id === p.id ? ' last' : ''}`}
+              onClick={() => choose(p)}>
+              <span className="face" aria-hidden>{p.avatar}</span>
+              <span className="pname">{p.name}</span>
+            </button>
+            {inEdit ? (
               <>
-                <button className="profile-main" onClick={() => choose(p.id)}>
-                  <span className="avatar" aria-hidden>{p.avatar}</span> {p.name}
-                </button>
-                <div className="row">
-                  <button className="small" aria-label={`${p.name} 이름 변경`}
-                    onClick={() => { setEditing(p.id); setEditName(p.name) }}>이름 변경</button>
-                  <button className="small danger" aria-label={`${p.name} 삭제`}
-                    onClick={() => remove(p.id, p.name)}>삭제</button>
-                </div>
+                <button type="button" className="badge edit" aria-label={`${p.name} 바꾸기`}
+                  onClick={() => setEditor({ kind: 'edit', profile: p })}>✎</button>
+                <button type="button" className="badge del" aria-label={`${p.name} 지우기`}
+                  onClick={() => remove(p)}>✕</button>
               </>
-            )}
+            ) : null}
           </li>
         ))}
+        {!inEdit && profiles.length < MAX_PROFILES ? (
+          <li className="card-slot">
+            <button type="button" className="pcard add" onClick={() => setEditor({ kind: 'add' })}>
+              <span className="face" aria-hidden>＋</span>
+              <span className="pname">추가</span>
+            </button>
+          </li>
+        ) : null}
       </ul>
-      {adding ? (
-        <form className="add-form" onSubmit={add}>
-          <label>이름 <input aria-label="이름" value={name} maxLength={12} autoFocus
-            onChange={e => setName(e.target.value)} /></label>
-          <div className="avatars" role="radiogroup" aria-label="아바타">
-            {AVATARS.map(a => (
-              <button type="button" key={a} role="radio" aria-checked={a === avatar}
-                className={a === avatar ? 'avatar-pick on' : 'avatar-pick'} onClick={() => setAvatar(a)}>{a}</button>
-            ))}
-          </div>
-          <div className="row">
-            <button type="submit" className="primary">만들기</button>
-            <button type="button" onClick={() => { setAdding(false); setError(null) }}>취소</button>
-          </div>
-        </form>
-      ) : profiles.length < MAX_PROFILES ? (
-        <button className="primary" onClick={() => setAdding(true)}>+ 프로필 추가</button>
+      {!inEdit && profiles.length > 0 ? <p className="hint center">눌러서 시작</p> : null}
+      {inEdit ? <p className="hint center">✎ 이름·동물 바꾸기 · ✕ 지우기</p> : null}
+
+      {editor ? (
+        <ProfileEditor editor={editor} used={profiles.map(p => p.avatar)} onClose={() => setEditor(null)} onSaved={async () => {
+          setEditor(null)
+          await refresh()
+        }} />
       ) : null}
-      {error ? <p className="error" role="alert">{error}</p> : null}
     </main>
+  )
+}
+
+function ProfileEditor({ editor, used, onClose, onSaved }: {
+  editor: Editor; used: string[]; onClose(): void; onSaved(): Promise<void>
+}) {
+  const initial = editor.kind === 'edit' ? editor.profile : null
+  const [name, setName] = useState(initial?.name ?? '')
+  const [avatar, setAvatar] = useState(initial?.avatar ?? AVATARS.find(a => !used.includes(a)) ?? AVATARS[0])
+  const [error, setError] = useState<string | null>(null)
+
+  const save = async (e: FormEvent) => {
+    e.preventDefault()
+    try {
+      if (initial) {
+        await renameProfile(initial.id, name)
+        if (avatar !== initial.avatar) await setProfileAvatar(initial.id, avatar)
+      } else {
+        await createProfile(name, avatar)
+      }
+      await onSaved()
+    } catch (err) { setError(errorText(err)) }
+  }
+
+  return (
+    <div className="sheet-backdrop" onClick={onClose}>
+      <form className="sheet" onSubmit={save} onClick={e => e.stopPropagation()}>
+        <h2>{initial ? '프로필 바꾸기' : '새 프로필'}</h2>
+        <input aria-label="이름" placeholder="이름" value={name} maxLength={12} autoFocus
+          onChange={e => setName(e.target.value)} />
+        <div className="avatars" role="radiogroup" aria-label="동물">
+          {AVATARS.map(a => (
+            <button type="button" key={a} role="radio" aria-label={a} aria-checked={a === avatar}
+              className="avatar-pick" onClick={() => setAvatar(a)}>{a}</button>
+          ))}
+        </div>
+        {error ? <p className="error" role="alert">{error}</p> : null}
+        <div className="row">
+          <button type="button" onClick={onClose}>취소</button>
+          <button type="submit" className="primary">저장</button>
+        </div>
+      </form>
+    </div>
   )
 }

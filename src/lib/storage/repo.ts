@@ -43,6 +43,10 @@ export async function renameProfile(id: string, name: string): Promise<void> {
   await db.profiles.update(id, { name: trimmed });
 }
 
+export async function setProfileAvatar(id: string, avatar: string): Promise<void> {
+  await db.profiles.update(id, { avatar });
+}
+
 export async function deleteProfile(id: string): Promise<void> {
   await db.transaction(
     'rw',
