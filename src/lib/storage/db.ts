@@ -18,9 +18,17 @@ export interface GameRecord {
   id?: number; setup: GameSetup; moves: string[]; winner: Color;
   reason: 'capture' | 'resign'; playedAt: number;
 }
-// Declared for plan 2; shapes are refined there.
-export interface Progress { profileId: string; puzzleId: string }
-export interface Attempt { id?: number; profileId: string; puzzleId: string }
+/** One row per profile and puzzle, made at the first wrong move, hint or solve. */
+export interface Progress {
+  profileId: string; puzzleId: string; solved: boolean;
+  /** Solved with the very first move (or choice) on this puzzle, without a hint. Never changes once set. */
+  firstTryCorrect: boolean; solvedAt: number | null;
+}
+/** One row per solve; wrong moves are counted, not logged. */
+export interface Attempt {
+  id?: number; profileId: string; puzzleId: string; correct: true;
+  wrongTries: number; usedHint: boolean; timeMs: number; playedAt: number;
+}
 
 class BadukDB extends Dexie {
   profiles!: Table<Profile, string>;

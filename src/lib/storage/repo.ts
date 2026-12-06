@@ -1,5 +1,8 @@
 import { replay } from '@engine';
-import { db, type AppSettings, type CurrentGame, type GameRecord, type GameSetup, type Profile } from './db';
+import {
+  db, type AppSettings, type CurrentGame, type DisplayMode, type GameRecord, type GameSetup, type Profile,
+  type ProfileSettings, type Progress,
+} from './db';
 
 export const MAX_PROFILES = 5;
 
@@ -129,4 +132,40 @@ export async function headToHead(a: string, b: string): Promise<{ aWins: number;
     else bWins++;
   }
   return { aWins, bWins };
+}
+
+export function listProgress(profileId: string): Promise<Progress[]> {
+  return db.progress.where('profileId').equals(profileId).toArray();
+}
+
+/** Records that this puzzle was tried (wrong move or hint) so a later solve gets no star. */
+export async function markTried(profileId: string, puzzleId: string): Promise<void> {
+  await db.transaction('rw', db.progress, async () => {
+    if (await db.progress.get([profileId, puzzleId])) return;
+    await db.progress.add({ profileId, puzzleId, solved: false, firstTryCorrect: false, solvedAt: null });
+  });
+}
+
+export async function recordSolve(
+  profileId: string, puzzleId: string, a: { wrongTries: number; usedHint: boolean; timeMs: number },
+): Promise<{ firstTryCorrect: boolean }> {
+  return db.transaction('rw', db.progress, db.attempts, async () => {
+    const now = Date.now();
+    const prev = await db.progress.get([profileId, puzzleId]);
+    const firstTryCorrect = prev ? prev.firstTryCorrect : !a.usedHint && a.wrongTries === 0;
+    await db.progress.put({ profileId, puzzleId, solved: true, firstTryCorrect, solvedAt: now });
+    await db.attempts.add({ profileId, puzzleId, correct: true, ...a, playedAt: now });
+    return { firstTryCorrect };
+  });
+}
+
+export async function getProfileSettings(profileId: string): Promise<ProfileSettings> {
+  return (await db.profileSettings.get(profileId)) ?? { profileId, atari: 'auto', liberties: 'auto' };
+}
+
+export async function setProfileDisplay(
+  profileId: string, key: 'atari' | 'liberties', mode: DisplayMode,
+): Promise<void> {
+  const cur = await getProfileSettings(profileId);
+  await db.profileSettings.put({ ...cur, [key]: mode });
 }

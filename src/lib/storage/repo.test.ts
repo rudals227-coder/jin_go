@@ -1,7 +1,8 @@
 import { db, type GameSetup } from './db';
 import {
   addGameRecord, clearCurrentGame, createProfile, deleteProfile, getAppSettings, headToHead,
-  listProfiles, loadCurrentGame, loadResumableGame, renameProfile, saveCurrentGame, setProfileAvatar, updateAppSettings,
+  getProfileSettings, listProfiles, listProgress, loadCurrentGame, loadResumableGame, markTried, recordSolve, renameProfile,
+  saveCurrentGame, setProfileAvatar, setProfileDisplay, updateAppSettings,
 } from './repo';
 
 beforeEach(() => db.delete().then(() => db.open()));
@@ -48,8 +49,8 @@ it('deleting a non-participant keeps the current game and removes own settings/p
   const a = await createProfile('a', '🐯'); const b = await createProfile('b', '🐻'); const c = await createProfile('c', '🦊');
   await saveCurrentGame(mk(a.id, b.id), []);
   await db.profileSettings.put({ profileId: c.id, atari: 'auto', liberties: 'auto' });
-  await db.progress.put({ profileId: c.id, puzzleId: 'x' });
-  await db.attempts.add({ profileId: c.id, puzzleId: 'x' });
+  await db.progress.put({ profileId: c.id, puzzleId: 'x', solved: false, firstTryCorrect: false, solvedAt: null });
+  await db.attempts.add({ profileId: c.id, puzzleId: 'x', correct: true, wrongTries: 0, usedHint: false, timeMs: 1, playedAt: 1 });
   await deleteProfile(c.id);
   expect(await loadCurrentGame()).toBeDefined();
   expect(await db.profileSettings.count()).toBe(0);
@@ -117,4 +118,60 @@ it('keeps a readable saved game', async () => {
   expect(await loadResumableGame()).toMatchObject({ dropped: false });
   await clearCurrentGame();
   expect(await loadResumableGame()).toEqual({ game: null, dropped: false });
+});
+
+describe('puzzle progress', () => {
+  const solve = (pid: string, puz: string, wrongTries = 0, usedHint = false) =>
+    recordSolve(pid, puz, { wrongTries, usedHint, timeMs: 1000 });
+
+  it('stars a first solve without hints or wrong moves', async () => {
+    expect(await solve('a', 's1-01')).toEqual({ firstTryCorrect: true });
+    expect(await listProgress('a')).toMatchObject([{ puzzleId: 's1-01', solved: true, firstTryCorrect: true }]);
+    expect((await listProgress('a'))[0].solvedAt).toEqual(expect.any(Number));
+  });
+  it('does not star a puzzle that was tried before', async () => {
+    await markTried('a', 's1-01');
+    expect(await listProgress('a')).toMatchObject([{ solved: false, firstTryCorrect: false, solvedAt: null }]);
+    expect(await solve('a', 's1-01')).toEqual({ firstTryCorrect: false });
+  });
+  it('does not star a solve with a hint or a wrong move', async () => {
+    expect(await solve('a', 's1-01', 0, true)).toEqual({ firstTryCorrect: false });
+    expect(await solve('a', 's1-02', 2)).toEqual({ firstTryCorrect: false });
+  });
+  it('keeps the first result on later solves and logs every solve', async () => {
+    await solve('a', 's1-01');
+    expect(await solve('a', 's1-01', 3, true)).toEqual({ firstTryCorrect: true });
+    expect(await db.attempts.where('puzzleId').equals('s1-01').count()).toBe(2);
+    const a = await db.attempts.toArray();
+    expect(a[1]).toMatchObject({ profileId: 'a', correct: true, wrongTries: 3, usedHint: true, timeMs: 1000 });
+  });
+  it('never overwrites a solved row when marking tried', async () => {
+    await solve('a', 's1-01');
+    await markTried('a', 's1-01');
+    expect(await listProgress('a')).toMatchObject([{ solved: true, firstTryCorrect: true }]);
+  });
+  it('keeps progress per profile', async () => {
+    await solve('a', 's1-01');
+    expect(await listProgress('b')).toEqual([]);
+  });
+});
+
+describe('profile display settings', () => {
+  it('defaults to auto and saves a choice', async () => {
+    expect(await getProfileSettings('a')).toEqual({ profileId: 'a', atari: 'auto', liberties: 'auto' });
+    await setProfileDisplay('a', 'atari', 'off');
+    await setProfileDisplay('a', 'liberties', 'on');
+    expect(await getProfileSettings('a')).toEqual({ profileId: 'a', atari: 'off', liberties: 'on' });
+    expect(await getProfileSettings('b')).toMatchObject({ atari: 'auto' });
+  });
+});
+
+it('deletes puzzle progress with the profile', async () => {
+  const p = await createProfile('아이', '🐯');
+  await recordSolve(p.id, 's1-01', { wrongTries: 0, usedHint: false, timeMs: 1 });
+  await setProfileDisplay(p.id, 'atari', 'on');
+  await deleteProfile(p.id);
+  expect(await listProgress(p.id)).toEqual([]);
+  expect(await db.attempts.count()).toBe(0);
+  expect(await getProfileSettings(p.id)).toMatchObject({ atari: 'auto' });
 });
