@@ -1,0 +1,104 @@
+import { db, type AppSettings, type CurrentGame, type GameRecord, type GameSetup, type Profile } from './db';
+
+export const MAX_PROFILES = 5;
+
+export class ProfileError extends Error {
+  code: 'limit' | 'empty-name';
+  constructor(code: 'limit' | 'empty-name') {
+    super(code === 'limit' ? `At most ${MAX_PROFILES} profiles` : 'Name must not be empty');
+    this.name = 'ProfileError';
+    this.code = code;
+  }
+}
+
+export async function listProfiles(): Promise<Profile[]> {
+  const all = await db.profiles.toArray();
+  return all.sort((x, y) => x.createdAt - y.createdAt);
+}
+
+export async function createProfile(name: string, avatar: string): Promise<Profile> {
+  const trimmed = name.trim();
+  if (!trimmed) throw new ProfileError('empty-name');
+  return db.transaction('rw', db.profiles, async () => {
+    if ((await db.profiles.count()) >= MAX_PROFILES) throw new ProfileError('limit');
+    const profile: Profile = { id: crypto.randomUUID(), name: trimmed, avatar, createdAt: Date.now() };
+    await db.profiles.add(profile);
+    return profile;
+  });
+}
+
+export async function renameProfile(id: string, name: string): Promise<void> {
+  const trimmed = name.trim();
+  if (!trimmed) throw new ProfileError('empty-name');
+  await db.profiles.update(id, { name: trimmed });
+}
+
+export async function deleteProfile(id: string): Promise<void> {
+  await db.transaction(
+    'rw',
+    [db.profiles, db.profileSettings, db.progress, db.attempts, db.games, db.currentGame],
+    async () => {
+      await db.profiles.delete(id);
+      await db.profileSettings.delete(id);
+      await db.progress.where('profileId').equals(id).delete();
+      await db.attempts.where('profileId').equals(id).delete();
+      await db.games.where('setup.blackProfileId').equals(id).delete();
+      await db.games.where('setup.whiteProfileId').equals(id).delete();
+      const cur = await db.currentGame.get('current');
+      if (cur && (cur.setup.blackProfileId === id || cur.setup.whiteProfileId === id)) {
+        await db.currentGame.delete('current');
+      }
+    },
+  );
+}
+
+const DEFAULT_SETTINGS: AppSettings = {
+  id: 'app', sound: true, doubleTap: false, installGuideDismissed: false,
+  lastProfileId: null, lastGameSetup: null,
+};
+
+export async function getAppSettings(): Promise<AppSettings> {
+  return { ...DEFAULT_SETTINGS, ...(await db.appSettings.get('app')) };
+}
+
+export async function updateAppSettings(
+  patch: Partial<Omit<AppSettings, 'id'>>,
+): Promise<AppSettings> {
+  return db.transaction('rw', db.appSettings, async () => {
+    const next: AppSettings = { ...(await getAppSettings()), ...patch, id: 'app' };
+    await db.appSettings.put(next);
+    return next;
+  });
+}
+
+export async function saveCurrentGame(setup: GameSetup, moves: string[]): Promise<void> {
+  const rec: CurrentGame = { id: 'current', setup, moves, updatedAt: Date.now() };
+  await db.currentGame.put(rec);
+}
+
+export function loadCurrentGame(): Promise<CurrentGame | undefined> {
+  return db.currentGame.get('current');
+}
+
+export async function clearCurrentGame(): Promise<void> {
+  await db.currentGame.delete('current');
+}
+
+export async function addGameRecord(r: Omit<GameRecord, 'id'>): Promise<void> {
+  await db.games.add(r);
+}
+
+export async function headToHead(a: string, b: string): Promise<{ aWins: number; bWins: number }> {
+  let aWins = 0;
+  let bWins = 0;
+  if (a === b) return { aWins, bWins };
+  const all = await db.games.toArray();
+  for (const g of all) {
+    const { blackProfileId: bl, whiteProfileId: wh } = g.setup;
+    if (!((bl === a && wh === b) || (bl === b && wh === a))) continue;
+    const winnerId = g.winner === 1 ? bl : wh;
+    if (winnerId === a) aWins++;
+    else bWins++;
+  }
+  return { aWins, bWins };
+}

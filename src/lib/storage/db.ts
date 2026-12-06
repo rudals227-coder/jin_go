@@ -1,0 +1,48 @@
+import Dexie, { type Table } from 'dexie';
+import type { Color } from '@engine';
+
+export type DisplayMode = 'auto' | 'on' | 'off';
+export interface Profile { id: string; name: string; avatar: string; createdAt: number }
+export interface ProfileSettings { profileId: string; atari: DisplayMode; liberties: DisplayMode }
+export interface GameSetup {
+  kind: 'capture'; size: 5 | 7 | 9; blackProfileId: string; whiteProfileId: string;
+  targets: Record<Color, number>; allowUndo: boolean;
+  display: { atari: boolean; liberties: boolean; lastMove: boolean };
+}
+export interface AppSettings {
+  id: 'app'; sound: boolean; doubleTap: boolean; installGuideDismissed: boolean;
+  lastProfileId: string | null; lastGameSetup: GameSetup | null;
+}
+export interface CurrentGame { id: 'current'; setup: GameSetup; moves: string[]; updatedAt: number }
+export interface GameRecord {
+  id?: number; setup: GameSetup; moves: string[]; winner: Color;
+  reason: 'capture' | 'resign'; playedAt: number;
+}
+// Declared for plan 2; shapes are refined there.
+export interface Progress { profileId: string; puzzleId: string }
+export interface Attempt { id?: number; profileId: string; puzzleId: string }
+
+class BadukDB extends Dexie {
+  profiles!: Table<Profile, string>;
+  profileSettings!: Table<ProfileSettings, string>;
+  appSettings!: Table<AppSettings, 'app'>;
+  currentGame!: Table<CurrentGame, 'current'>;
+  games!: Table<GameRecord, number>;
+  progress!: Table<Progress, [string, string]>;
+  attempts!: Table<Attempt, number>;
+
+  constructor() {
+    super('baduk');
+    this.version(1).stores({
+      profiles: 'id',
+      profileSettings: 'profileId',
+      appSettings: 'id',
+      currentGame: 'id',
+      games: '++id, playedAt, setup.blackProfileId, setup.whiteProfileId',
+      progress: '[profileId+puzzleId], profileId',
+      attempts: '++id, profileId, puzzleId',
+    });
+  }
+}
+
+export const db = new BadukDB();
