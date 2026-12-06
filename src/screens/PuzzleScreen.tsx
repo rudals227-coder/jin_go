@@ -59,8 +59,8 @@ function PuzzleView({ stage, n, puzzle: p, profileId, prefs, onAgain }: {
   const pt = (l: string) => parsePoint(l, p.size)
   const focus = p.hint.focus.map(pt)
   const isGoal = p.type === 'goal'
-  // Hint marks belong to the question; once solved they would sit on captured or newly played points.
-  const showHints = s.phase !== 'solved'
+  // Hint marks belong to the question; during a replay or once solved they would sit on played stones.
+  const showHints = s.phase === 'play'
 
   const atariGroups = isGoal && atari
     ? getAllGroups(s.state.board).filter(g => g.liberties.length === 1).map(g => g.stones) : []

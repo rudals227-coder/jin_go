@@ -41,7 +41,7 @@ async function open(path: string) {
   return p
 }
 
-// s1-01: white c3 is in atari; c2 captures, b2 is refuted by white c2 ("백이 도망갔어요").
+// s1-01: white c3 is in atari; c2 captures, b2 is refuted by white c2 ("백이 활로를 늘렸어요").
 it('shows the mission and solves on the first try with a star', async () => {
   const p = await open('/practice/1/1')
   expect(await screen.findByText('흑 차례 · 백 돌을 잡으세요')).toBeTruthy()
@@ -58,7 +58,7 @@ it('replays a refuted move, ignores taps meanwhile, then plays on without a star
   await open('/practice/1/1')
   await screen.findByTestId('board')
   tap('b2')
-  expect(await screen.findByText('백이 도망갔어요')).toBeTruthy()
+  expect(await screen.findByText('백이 활로를 늘렸어요')).toBeTruthy()
   expect(screen.getAllByTestId('move-number')).toHaveLength(2)
   tap('e5')
   await waitFor(() => expect(screen.queryAllByTestId('move-number')).toHaveLength(0))
@@ -199,6 +199,17 @@ it('draws move numbers without the last-move mark during a replay', async () => 
   await open('/practice/1/1')
   await screen.findByTestId('board')
   tap('b2')
-  await screen.findByText('백이 도망갔어요')
+  await screen.findByText('백이 활로를 늘렸어요')
   expect(screen.queryAllByTestId('last-move')).toHaveLength(0)
+})
+
+it('hides hint marks while a wrong move replays', async () => {
+  await open('/practice/1/1')
+  await userEvent.click(await screen.findByRole('button', { name: '💡 힌트' }))
+  await userEvent.click(screen.getByRole('button', { name: '💡 힌트 1/2' }))
+  tap('b2')
+  await screen.findByText('백이 활로를 늘렸어요')
+  expect(screen.queryAllByTestId('hint-ghost')).toHaveLength(0)
+  expect(screen.queryAllByTestId('focus-ring')).toHaveLength(0)
+  await waitFor(() => expect(screen.getAllByTestId('hint-ghost')).toHaveLength(1))
 })

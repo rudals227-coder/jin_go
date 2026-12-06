@@ -26,7 +26,7 @@ test('practice: stage 1 from home to the second puzzle', async ({ page }) => {
 
   // s1-01: b2 is refuted by white c2; the board then resets.
   await tap(page, 'b2')
-  await expect(page.getByText('백이 도망갔어요')).toBeVisible()
+  await expect(page.getByText('백이 활로를 늘렸어요')).toBeVisible()
   await expect(page.getByTestId('move-number')).toHaveCount(0, { timeout: 5000 })
   await expect(page.getByTestId('stone-b')).toHaveCount(3)
 

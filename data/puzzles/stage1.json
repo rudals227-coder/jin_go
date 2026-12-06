@@ -3,13 +3,13 @@
     "setup": { "black": ["b3", "c4", "d3"], "white": ["c3"] },
     "mission": "흑 차례 · 백 돌을 잡으세요", "hint": { "focus": ["c3"] },
     "goal": { "kind": "capture", "stones": ["c3"] }, "answers": ["c2"], "success": "백 돌 1개를 잡았어요",
-    "refutations": { "b2": { "moves": ["c2"], "say": "백이 도망갔어요" } } },
+    "refutations": { "b2": { "moves": ["c2"], "say": "백이 활로를 늘렸어요" } } },
 
   { "id": "s1-02", "type": "goal", "size": 5, "toPlay": "black",
     "setup": { "black": ["a4", "b3"], "white": ["a3"] },
     "mission": "흑 차례 · 백 돌을 잡으세요", "hint": { "focus": ["a3"] },
     "goal": { "kind": "capture", "stones": ["a3"] }, "answers": ["a2"], "success": "백 돌 1개를 잡았어요",
-    "refutations": { "c2": { "moves": ["a2"], "say": "백이 도망갔어요" } } },
+    "refutations": { "c2": { "moves": ["a2"], "say": "백이 활로를 늘렸어요" } } },
 
   { "id": "s1-03", "type": "goal", "size": 5, "toPlay": "black",
     "setup": { "black": ["b1"], "white": ["a1"] },
@@ -25,13 +25,13 @@
     "setup": { "black": ["d3", "c2", "e2"], "white": ["b4", "d2"] },
     "mission": "흑 차례 · 단수인 백 돌을 잡으세요", "hint": { "focus": ["d2"] },
     "goal": { "kind": "capture", "stones": ["d2", "b4"] }, "answers": ["d1"], "success": "백 돌 1개를 잡았어요",
-    "refutations": { "c4": { "moves": ["d1"], "say": "백이 도망갔어요" } } },
+    "refutations": { "c4": { "moves": ["d1"], "say": "백이 활로를 늘렸어요" } } },
 
   { "id": "s1-06", "type": "goal", "size": 5, "toPlay": "white",
     "setup": { "black": ["c3"], "white": ["b3", "c4", "d3"] },
     "mission": "백 차례 · 흑 돌을 잡으세요", "hint": { "focus": ["c3"] },
     "goal": { "kind": "capture", "stones": ["c3"] }, "answers": ["c2"], "success": "흑 돌 1개를 잡았어요",
-    "refutations": { "d2": { "moves": ["c2"], "say": "흑이 도망갔어요" } } },
+    "refutations": { "d2": { "moves": ["c2"], "say": "흑이 활로를 늘렸어요" } } },
 
   { "id": "s1-07", "type": "goal", "size": 5, "toPlay": "black",
     "setup": { "black": ["b2", "c2", "d1"], "white": ["b1", "c1"] },
@@ -45,10 +45,10 @@
     "refutations": { "e5": { "moves": ["c2"], "say": "백이 흑 돌을 잡았어요" } } },
 
   { "id": "s1-09", "type": "goal", "size": 5, "toPlay": "black",
-    "setup": { "black": ["a3"], "white": ["a4", "b3"] },
-    "mission": "흑 차례 · 단수인 흑 돌을 살리세요", "hint": { "focus": ["a3"] },
-    "goal": { "kind": "escape", "stones": ["a3"], "minLiberties": 2 }, "answers": ["a2"], "success": "흑 돌이 살았어요 · 활로 2개",
-    "refutations": { "c2": { "moves": ["a2"], "say": "백이 흑 돌을 잡았어요" } } },
+    "setup": { "black": ["c1"], "white": ["b1", "d1"] },
+    "mission": "흑 차례 · 단수인 흑 돌을 살리세요", "hint": { "focus": ["c1"] },
+    "goal": { "kind": "escape", "stones": ["c1"], "minLiberties": 3 }, "answers": ["c2"], "success": "흑 돌이 살았어요 · 활로 3개",
+    "refutations": { "e5": { "moves": ["c2"], "say": "백이 흑 돌을 잡았어요" } } },
 
   { "id": "s1-10", "type": "goal", "size": 5, "toPlay": "black",
     "setup": { "black": ["c3", "d4", "e3"], "white": ["b3", "c4", "d3"] },

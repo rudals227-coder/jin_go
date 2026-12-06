@@ -34,7 +34,7 @@ it('marks every answer and refuted point on the first puzzle', async () => {
   expect(screen.getAllByTestId('mark-x')).toHaveLength(1)
   expect(screen.getByText('흑 차례 · 백 돌을 잡으세요')).toBeTruthy()
   expect(para('○ 정답 c2 — 백 돌 1개를 잡았어요')).toBeTruthy()
-  expect(para('× 오답 b2 → 백이 도망갔어요')).toBeTruthy()
+  expect(para('× 오답 b2 → 백이 활로를 늘렸어요')).toBeTruthy()
 })
 
 it('steps through puzzles and stages', async () => {

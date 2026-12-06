@@ -29,10 +29,10 @@
     "goal": { "kind": "cut", "stones": ["c4", "e4"] }, "answers": ["d4"], "success": "백 돌을 끊었어요",
     "refutations": { "d3": { "moves": ["d4"], "say": "백이 이었어요" } } },
 
-  { "id": "s2-06", "type": "goal", "size": 5, "toPlay": "black",
-    "setup": { "black": ["c2"], "white": ["b2", "c3"] },
-    "mission": "흑 차례 · 백 돌을 끊으세요", "hint": { "focus": ["b2", "c3"] },
-    "goal": { "kind": "cut", "stones": ["b2", "c3"] }, "answers": ["b3"], "success": "백 돌을 끊었어요" },
+  { "id": "s2-06", "type": "goal", "size": 7, "toPlay": "black",
+    "setup": { "black": ["c4"], "white": ["c3", "d4"] },
+    "mission": "흑 차례 · 백 돌을 끊으세요", "hint": { "focus": ["c3", "d4"] },
+    "goal": { "kind": "cut", "stones": ["c3", "d4"] }, "answers": ["d3"], "success": "백 돌을 끊었어요" },
 
   { "id": "s2-07", "type": "goal", "size": 5, "toPlay": "black",
     "setup": { "black": ["b3", "d3"], "white": ["c4", "c2"] },
