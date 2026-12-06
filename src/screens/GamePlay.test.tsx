@@ -1,0 +1,109 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { parsePoint } from '@engine'
+import { boardGeometry } from '../components/board/geometry'
+import { db, type GameSetup } from '../lib/storage/db'
+import { createProfile, loadCurrentGame, saveCurrentGame, updateAppSettings } from '../lib/storage/repo'
+import { ProfileProvider } from '../state/ProfileContext'
+import GamePlay from './GamePlay'
+
+beforeEach(async () => {
+  await db.delete(); await db.open()
+  vi.stubGlobal('ResizeObserver', class {
+    cb: ResizeObserverCallback
+    constructor(cb: ResizeObserverCallback) { this.cb = cb }
+    observe(el: Element) {
+      this.cb([{ target: el, contentRect: { width: 520 } } as unknown as ResizeObserverEntry], this as unknown as ResizeObserver)
+    }
+    disconnect() {}
+    unobserve() {}
+  })
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
+    { left: 0, top: 0, width: 520, height: 520, right: 520, bottom: 520, x: 0, y: 0, toJSON() {} } as DOMRect)
+})
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+
+const tap = (label: string) => {
+  const p = parsePoint(label, 5)
+  const { cell, offset } = boardGeometry(5, 520)
+  const svg = screen.getByTestId('board')
+  const at = { clientX: offset + p.x * cell, clientY: offset + p.y * cell, pointerId: 1 }
+  fireEvent.pointerDown(svg, at)
+  fireEvent.pointerUp(svg, at)
+}
+
+async function start(over: Partial<GameSetup> = {}, moves: string[] = []) {
+  const kid = await createProfile('아이', '🐯')
+  const dad = await createProfile('아빠', '🐻')
+  await updateAppSettings({ lastProfileId: kid.id })
+  const setup: GameSetup = { kind: 'capture', size: 5, blackProfileId: kid.id, whiteProfileId: dad.id,
+    targets: { 1: 1, 2: 1 }, allowUndo: true, display: { atari: true, liberties: false, lastMove: true }, ...over }
+  await saveCurrentGame(setup, moves)
+  render(
+    <ProfileProvider>
+      <MemoryRouter initialEntries={['/game/play']}>
+        <Routes>
+          <Route path="/game/play" element={<GamePlay />} />
+          <Route path="/home" element={<p>HOME</p>} />
+        </Routes>
+      </MemoryRouter>
+    </ProfileProvider>,
+  )
+  await screen.findByTestId('board')
+}
+
+it('goes home when there is no current game', async () => {
+  render(
+    <ProfileProvider>
+      <MemoryRouter initialEntries={['/game/play']}>
+        <Routes>
+          <Route path="/game/play" element={<GamePlay />} />
+          <Route path="/home" element={<p>HOME</p>} />
+        </Routes>
+      </MemoryRouter>
+    </ProfileProvider>,
+  )
+  await screen.findByText('HOME')
+})
+
+it('shows the winner and head-to-head record after a capture', async () => {
+  await start()
+  tap('a2'); tap('a1'); tap('b1')
+  expect(await screen.findByText('아이 승리!')).toBeTruthy()
+  expect(screen.getByText('따내기')).toBeTruthy()
+  expect(await screen.findByText('아이 1승 0패')).toBeTruthy()
+})
+
+it('shows the suicide reason and keeps the turn', async () => {
+  await start({}, ['c3', 'a2', 'c4', 'b1'])
+  tap('a1')
+  expect(await screen.findByText('자충수라 둘 수 없어요')).toBeTruthy()
+  expect(screen.getByTestId('player-black').getAttribute('aria-current')).toBe('true')
+  expect(screen.getByTestId('player-white').getAttribute('aria-current')).toBe('false')
+})
+
+it('shows captures against the target', async () => {
+  await start({ targets: { 1: 3, 2: 2 } })
+  expect(screen.getByTestId('player-black').textContent).toContain('0 / 3')
+  expect(screen.getByTestId('player-white').textContent).toContain('0 / 2')
+})
+
+it('resign asks for confirmation and the resigning side loses', async () => {
+  const user = userEvent.setup()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+  await start()
+  await user.click(screen.getByRole('button', { name: '기권' }))
+  expect(confirm).toHaveBeenCalled()
+  expect(await screen.findByText('아빠 승리!')).toBeTruthy()
+  expect(within(screen.getByRole('dialog')).getByText('기권')).toBeTruthy()
+})
+
+it('one more game starts fresh with the same setup', async () => {
+  const user = userEvent.setup()
+  await start()
+  tap('a2'); tap('a1'); tap('b1')
+  await user.click(await screen.findByRole('button', { name: '한 판 더' }))
+  await vi.waitFor(() => expect(screen.queryAllByTestId('stone-b')).toHaveLength(0))
+  await vi.waitFor(async () => expect((await loadCurrentGame())?.moves).toEqual([]))
+})
