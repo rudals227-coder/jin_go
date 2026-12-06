@@ -4,6 +4,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
+  // Relative base: the same build works at / (preview, e2e) and at /jin_go/ (GitHub Pages).
+  base: './',
   plugins: [
     react(),
     VitePWA({
