@@ -56,9 +56,9 @@ export default function Home() {
           <span className="ic" aria-hidden>⚫</span>
           <span>대국<small>따내기 바둑</small></span>
         </button>
-        <button className="mbtn" disabled>
+        <button className="mbtn" onClick={() => navigate('/practice')}>
           <span className="ic" aria-hidden>🧩</span>
-          <span>연습<small>준비 중</small></span>
+          <span>연습<small>1~2단계</small></span>
         </button>
       </nav>
     </main>

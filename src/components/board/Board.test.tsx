@@ -99,3 +99,29 @@ describe('Board', () => {
     expect(props.onPlay).toHaveBeenCalledWith({ x: 0, y: 0 })
   })
 })
+
+describe('Board practice overlays', () => {
+  it('draws focus rings, the hint stone, marks and move numbers', () => {
+    const b = empty(5)
+    b[2][2] = 1
+    b[3][3] = 2
+    setup({
+      board: b,
+      focusStones: [{ x: 2, y: 2 }, { x: 3, y: 3 }],
+      hintAt: { x: 1, y: 1 },
+      marks: [{ point: { x: 0, y: 0 }, kind: 'ok' }, { point: { x: 4, y: 4 }, kind: 'x' }, { point: { x: 4, y: 0 }, kind: 'x' }],
+      numbers: [{ point: { x: 2, y: 2 }, n: 1 }, { point: { x: 3, y: 3 }, n: 2 }],
+    })
+    expect(screen.getAllByTestId('focus-ring')).toHaveLength(2)
+    expect(screen.getAllByTestId('hint-ghost')).toHaveLength(1)
+    expect(screen.getAllByTestId('mark-ok')).toHaveLength(1)
+    expect(screen.getAllByTestId('mark-x')).toHaveLength(2)
+    expect(screen.getAllByTestId('move-number').map(n => n.textContent)).toEqual(['1', '2'])
+  })
+  it('draws none of them by default', () => {
+    setup()
+    for (const id of ['focus-ring', 'hint-ghost', 'mark-ok', 'mark-x', 'move-number']) {
+      expect(screen.queryAllByTestId(id)).toHaveLength(0)
+    }
+  })
+})

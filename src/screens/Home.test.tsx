@@ -75,16 +75,29 @@ it('profile chip goes to picker', async () => {
   await screen.findByText('PICKER')
 })
 
-it('practice is shown but disabled', async () => {
-  await family()
-  renderHome()
-  expect((await screen.findByRole('button', { name: /연습/ })).hasAttribute('disabled')).toBe(true)
-})
-
 it('tells once that the saved game could not be loaded', async () => {
   const { kid, dad } = await family()
   await saveCurrentGame(setupOf(kid.id, dad.id), ['c3', 'c3'])
   renderHome()
   expect((await screen.findByRole('status')).textContent).toBe('이어 둘 대국을 불러오지 못했어요')
   expect(screen.queryByRole('button', { name: /이어 두기/ })).toBeNull()
+})
+
+it('opens practice', async () => {
+  await family()
+  render(
+    <ProfileProvider>
+      <MemoryRouter initialEntries={['/home']}>
+        <Routes>
+          <Route path="/home" element={<Home />} />
+          <Route path="/practice" element={<p>PRACTICE</p>} />
+        </Routes>
+      </MemoryRouter>
+    </ProfileProvider>,
+  )
+  const btn = await screen.findByRole('button', { name: /연습/ })
+  expect(btn.hasAttribute('disabled')).toBe(false)
+  expect(btn.textContent).toContain('1~2단계')
+  await userEvent.click(btn)
+  expect(screen.getByText('PRACTICE')).toBeTruthy()
 })

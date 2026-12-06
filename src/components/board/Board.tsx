@@ -14,6 +14,14 @@ export interface BoardProps {
   doubleTap: boolean; disabled?: boolean
   onPlay(p: Point): void
   onStoneTap?(p: Point): void
+  /** Practice: stones to ring in red (hint, target). */
+  focusStones?: Point[]
+  /** Practice: dashed stone on the answer point (second hint). */
+  hintAt?: Point | null
+  /** Review: answer (ok) and refuted (x) points. */
+  marks?: { point: Point; kind: 'ok' | 'x' }[]
+  /** Replays: move numbers drawn on stones. */
+  numbers?: { point: Point; n: number }[]
 }
 
 const HOSHI: Record<number, Point[]> = {
@@ -23,6 +31,7 @@ const HOSHI: Record<number, Point[]> = {
 
 export function Board(props: BoardProps) {
   const { size, board, toPlay, lastMove, atariGroups = [], libertyPoints = [], illegalAt, doubleTap, disabled } = props
+  const { focusStones = [], hintAt = null, marks = [], numbers = [] } = props
   const wrapRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const [width, setWidth] = useState(520)
@@ -136,6 +145,25 @@ export function Board(props: BoardProps) {
         {libertyPoints.map((p) => (
           <circle key={`l${p.x}-${p.y}`} data-testid="liberty-dot" cx={px(p.x)} cy={px(p.y)} r={cell * 0.12}
             fill="#2563eb" opacity={0.85} />
+        ))}
+        {focusStones.map((p) => (
+          <circle key={`f${p.x}-${p.y}`} data-testid="focus-ring" className="focus-ring"
+            cx={px(p.x)} cy={px(p.y)} r={r + 2} />
+        ))}
+        {hintAt ? (
+          <circle data-testid="hint-ghost" className="hint-ghost" cx={px(hintAt.x)} cy={px(hintAt.y)} r={r}
+            fill={toPlay === 1 ? 'rgba(17,17,17,.28)' : 'rgba(255,255,255,.6)'} />
+        ) : null}
+        {marks.map(({ point: p, kind }) => kind === 'ok' ? (
+          <circle key={`m${p.x}-${p.y}`} data-testid="mark-ok" className="mark-ok" cx={px(p.x)} cy={px(p.y)} r={r * 0.62} />
+        ) : (
+          <path key={`m${p.x}-${p.y}`} data-testid="mark-x" className="mark-x"
+            d={`M${px(p.x) - r * 0.5} ${px(p.y) - r * 0.5}L${px(p.x) + r * 0.5} ${px(p.y) + r * 0.5}M${px(p.x) + r * 0.5} ${px(p.y) - r * 0.5}L${px(p.x) - r * 0.5} ${px(p.y) + r * 0.5}`} />
+        ))}
+        {numbers.map(({ point: p, n }) => (
+          <text key={`n${p.x}-${p.y}`} data-testid="move-number" x={px(p.x)} y={px(p.y)} dy="0.35em"
+            textAnchor="middle" fontSize={r * 1.05} fontWeight={800} pointerEvents="none"
+            fill={board[p.y]?.[p.x] === 1 ? '#fff' : '#111'}>{n}</text>
         ))}
         {illegalAt ? (
           <path data-testid="illegal-x" stroke="#e11d1d" strokeWidth={4} strokeLinecap="round"
