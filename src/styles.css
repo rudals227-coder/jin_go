@@ -1,0 +1,15 @@
+html, body, #root { margin: 0; height: 100%; }
+body { font-family: system-ui, sans-serif; overscroll-behavior: none; }
+
+.board-wrap { width: 100%; max-width: 640px; margin: 0 auto; }
+.board-svg {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.board-bg { fill: #dcb35c; }
+.board-line { stroke: #4a3412; stroke-width: 1; }
+.atari-ring { fill: none; stroke: #e11d1d; stroke-width: 3; animation: atari-blink 0.9s ease-in-out infinite; }
+@keyframes atari-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
