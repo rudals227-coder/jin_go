@@ -210,3 +210,16 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .solved .sheet h2 { font-size: 2rem; color: #15803d; display: block; }
 .solved .sheet p { margin: 0; color: #57534e; }
 .solved .stage-end { font-weight: 800; color: var(--ink); font-size: 1.2rem; }
+
+/* ---- settings: practice display; review screen ---- */
+.practice-display { display: flex; flex-direction: column; gap: 8px; }
+.mode-row { cursor: default; }
+.seg { display: flex; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
+.seg button { min-height: 48px; min-width: 52px; border: none; border-radius: 0; background: #fff; font-size: 0.95rem; padding: 0 10px; }
+.seg button[aria-checked="true"] { background: var(--ink); color: #fff; }
+.review-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.review-nav .count { font-weight: 700; color: #57534e; }
+.review-key { background: #fff; border-radius: 16px; padding: 10px 14px; line-height: 1.6; }
+.review-key p { margin: 0; }
+.review-key .ok { color: #15803d; }
+.review-key .x { color: #b91c1c; }
