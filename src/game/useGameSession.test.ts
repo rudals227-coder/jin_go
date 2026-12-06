@@ -108,3 +108,11 @@ it('fills atariGroups only when display.atari is on', () => {
     useGameSession({ ...setup, display: { ...setup.display, atari: false } }, ['b1', 'a1']));
   expect(off.result.current.atariGroups).toEqual([]);
 });
+
+it('whenSaved resolves only after the end-of-game writes', async () => {
+  const { result } = renderHook(() => useGameSession(setup, ['b1', 'a1']))
+  act(() => result.current.play(pt('a2')))
+  await result.current.whenSaved()
+  expect(await loadCurrentGame()).toBeUndefined()
+  expect(await headToHead('a', 'b')).toEqual({ aWins: 1, bWins: 0 })
+})

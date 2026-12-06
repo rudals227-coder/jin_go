@@ -15,6 +15,7 @@ export interface GameSession {
   play(p: Point): void;
   undo(): void;                               // allowUndo 꺼짐·수 없음·승패 결정 후에는 무시
   resign(loser: Color): void;
+  whenSaved(): Promise<void>;                 // 대기 중인 저장이 모두 끝나면 resolve
 }
 
 interface SessionData {
@@ -100,5 +101,7 @@ export function useGameSession(setup: GameSetup, initialMoves: string[] = []): G
     [setup.display.atari, state.board],
   );
 
-  return { state, ...data, atariGroups, play, undo, resign };
+  const whenSaved = useCallback(() => writes.current.then(() => undefined), []);
+
+  return { state, ...data, atariGroups, play, undo, resign, whenSaved };
 }

@@ -46,6 +46,8 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
   Loaded & { onAgain(): void; onHome(): void }) {
   const setup: GameSetup = game.setup
   const session = useGameSession(setup, game.moves)
+  // Leave only after queued saves land, so a late clear cannot wipe the next game.
+  const after = (go: () => void) => async () => { await session.whenSaved(); go() }
   const { profiles } = useCurrentProfile()
   const { state, winner } = session
   const [illegal, setIllegal] = useState<{ point: Point; text: string } | null>(null)
@@ -121,7 +123,7 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
           <button onClick={session.undo} disabled={!!winner || session.moves.length === 0}>무르기</button>
         ) : null}
         <button className="danger" onClick={resign} disabled={!!winner}>기권</button>
-        <button onClick={onHome}>홈</button>
+        <button onClick={after(onHome)}>홈</button>
       </div>
       {winner && wins ? (
         <div className="overlay" role="dialog" aria-label="대국 결과">
@@ -130,8 +132,8 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
             <p>{session.endReason === 'resign' ? '기권' : '따내기'}</p>
             {setup.blackProfileId !== setup.whiteProfileId ? <p>{playerName(1)} {wins.b}승 {wins.w}패</p> : null}
             <div className="row">
-              <button className="primary" onClick={onAgain}>한 판 더</button>
-              <button onClick={onHome}>홈</button>
+              <button className="primary" onClick={after(onAgain)}>한 판 더</button>
+              <button onClick={after(onHome)}>홈</button>
             </div>
           </div>
         </div>

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { parsePoint } from '@engine'
@@ -22,7 +22,8 @@ beforeEach(async () => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(
     { left: 0, top: 0, width: 520, height: 520, right: 520, bottom: 520, x: 0, y: 0, toJSON() {} } as DOMRect)
 })
-afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks() })
+// Unmount before removing the ResizeObserver stub: Board's mount effect may still be pending.
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.restoreAllMocks() })
 
 const tap = (label: string) => {
   const p = parsePoint(label, 5)

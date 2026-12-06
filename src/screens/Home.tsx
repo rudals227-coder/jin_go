@@ -1,30 +1,53 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import InstallGuide from '../components/InstallGuide'
+import type { CurrentGame } from '../lib/storage/db'
 import { loadCurrentGame } from '../lib/storage/repo'
 import { useCurrentProfile } from '../state/ProfileContext'
 
 export default function Home() {
-  const { profile, ready } = useCurrentProfile()
+  const { profile, profiles, ready } = useCurrentProfile()
   const navigate = useNavigate()
-  const [hasGame, setHasGame] = useState(false)
+  const [game, setGame] = useState<CurrentGame | null>(null)
 
-  useEffect(() => { void loadCurrentGame().then(g => setHasGame(!!g)) }, [])
+  useEffect(() => { void loadCurrentGame().then(g => setGame(g ?? null)) }, [])
 
   if (!ready) return null
   if (!profile) return <Navigate to="/" replace />
+
+  const resumeLine = (g: CurrentGame) => {
+    const { blackProfileId: b, whiteProfileId: w, size } = g.setup
+    const where = `${size}줄 · ${g.moves.length + 1}수째`
+    if (b === w) return `혼자 ${where}`
+    const otherId = b === profile.id ? w : w === profile.id ? b : null
+    const names = [b, w].map(id => profiles.find(p => p.id === id)?.name ?? '?')
+    return otherId ? `${profiles.find(p => p.id === otherId)?.name ?? '?'}와 ${where}` : `${names[0]} · ${names[1]} ${where}`
+  }
+
   return (
     <main className="screen home">
       <InstallGuide />
-      <Link to="/" className="current-profile" aria-label="프로필 바꾸기">
-        <span className="avatar" aria-hidden>{profile.avatar}</span> {profile.name}
-      </Link>
-      <h1>바둑</h1>
+      <header className="home-top">
+        <Link to="/" className="who" aria-label={`${profile.name} (프로필 바꾸기)`}>
+          <span className="face" aria-hidden>{profile.avatar}</span> {profile.name} <span aria-hidden>▾</span>
+        </Link>
+        <Link to="/settings" className="icon-btn" aria-label="설정">⚙</Link>
+      </header>
       <nav className="menu">
-        <button className="primary big" onClick={() => navigate('/game/new')}>대국</button>
-        {hasGame ? <button className="big" onClick={() => navigate('/game/play')}>이어 두기</button> : null}
-        <button className="big" disabled>연습 <small>준비 중</small></button>
-        <button className="big" onClick={() => navigate('/settings')}>설정</button>
+        {game ? (
+          <button className="mbtn resume" onClick={() => navigate('/game/play')}>
+            <span className="ic" aria-hidden>▶</span>
+            <span>이어 두기<small>{resumeLine(game)}</small></span>
+          </button>
+        ) : null}
+        <button className="mbtn main" onClick={() => navigate('/game/new')}>
+          <span className="ic" aria-hidden>⚫</span>
+          <span>대국<small>따내기 바둑</small></span>
+        </button>
+        <button className="mbtn" disabled>
+          <span className="ic" aria-hidden>🧩</span>
+          <span>연습<small>준비 중</small></span>
+        </button>
       </nav>
     </main>
   )
