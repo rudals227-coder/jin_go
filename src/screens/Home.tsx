@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
+import InstallGuide from '../components/InstallGuide'
 import { loadCurrentGame } from '../lib/storage/repo'
 import { useCurrentProfile } from '../state/ProfileContext'
 
@@ -14,6 +15,7 @@ export default function Home() {
   if (!profile) return <Navigate to="/" replace />
   return (
     <main className="screen home">
+      <InstallGuide />
       <Link to="/" className="current-profile" aria-label="프로필 바꾸기">
         <span className="avatar" aria-hidden>{profile.avatar}</span> {profile.name}
       </Link>

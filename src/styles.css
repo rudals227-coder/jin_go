@@ -28,7 +28,8 @@ button.small { min-height: 48px; font-size: 0.9rem; }
 button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .button-link { display: inline-flex; align-items: center; text-decoration: none; }
 
-.screen { box-sizing: border-box; max-width: 600px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
+.screen { box-sizing: border-box; max-width: 600px; margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 16px; min-height: 100%; }
 .screen h1 { margin: 0; font-size: 1.6rem; }
 .screen h2 { margin: 0 0 8px; font-size: 1.05rem; color: #57534e; }
 .top { display: flex; align-items: center; gap: 16px; }
@@ -77,3 +78,7 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .result { background: #fff; border-radius: 20px; padding: 24px; width: 100%; max-width: 420px; text-align: center; display: flex; flex-direction: column; gap: 8px; }
 .result h2 { font-size: 1.8rem; color: var(--ink); margin: 0; }
 .result .row button { flex: 1; }
+
+.install-guide { background: #fff7e6; border: 1px solid #f5d08a; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.install-guide p { margin: 0; }
+.home .install-guide { align-self: stretch; }
