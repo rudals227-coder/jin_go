@@ -44,6 +44,14 @@ test('two profiles play a 5x5 capture game to the end and see the result', async
 test('resumes an unfinished game after reload', async ({ page }) => {
   await startGame(page)
   await playMoves(page, ['c3', 'c2'])
+  // Saves are async IndexedDB writes; reload only once both moves are stored.
+  await expect.poll(() => page.evaluate(() => new Promise<number>(resolve => {
+    const open = indexedDB.open('baduk')
+    open.onsuccess = () => {
+      const get = open.result.transaction('currentGame').objectStore('currentGame').get('current')
+      get.onsuccess = () => { resolve(get.result?.moves.length ?? -1); open.result.close() }
+    }
+  }))).toBe(2)
   await page.reload()
   await page.goto('/#/home')
   await page.getByRole('button', { name: /이어 두기/ }).click()
