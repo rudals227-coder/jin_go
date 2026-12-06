@@ -2,12 +2,20 @@ type Kind = 'place' | 'capture' | 'illegal' | 'win'
 
 let ctx: AudioContext | null = null
 
-/** Creates or resumes the AudioContext; must run inside a user gesture (first pointerdown). */
+/** Creates or resumes the AudioContext; must run inside a user gesture. */
 export function unlockAudio(): void {
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
   if (!AC) return
   if (!ctx) ctx = new AC()
-  if (ctx.state === 'suspended') void ctx.resume()
+  // iOS suspends (or 'interrupted's) the context whenever the app goes to the background.
+  if (ctx.state !== 'running') void ctx.resume().catch(() => {})
+}
+
+/** Keeps audio usable for the whole session: every touch re-unlocks it if iOS suspended it. */
+export function installAudioUnlock(target: EventTarget = window): () => void {
+  const handler = () => unlockAudio()
+  target.addEventListener('pointerdown', handler, { capture: true })
+  return () => target.removeEventListener('pointerdown', handler, { capture: true })
 }
 
 function tone(freq: number, start: number, dur: number, type: OscillatorType, gain: number) {

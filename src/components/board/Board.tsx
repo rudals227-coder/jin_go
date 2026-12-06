@@ -49,17 +49,38 @@ export function Board(props: BoardProps) {
   }
   const isEmpty = (p: Point | null) => !!p && board[p.y][p.x] === 0
 
+  // Only one finger plays. A second finger (palm, resting hand) aborts the gesture, and nothing is
+  // placed until every finger has lifted.
+  const fingers = useRef(new Set<number>())
+  const active = useRef<number | null>(null)
+  const aborted = useRef(false)
+  const release = (id: number) => {
+    fingers.current.delete(id)
+    if (id === active.current) active.current = null
+    if (fingers.current.size === 0) aborted.current = false
+  }
+
   const handleDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if (disabled) return
+    fingers.current.add(e.pointerId)
+    if (fingers.current.size > 1 || aborted.current) {
+      aborted.current = true
+      active.current = null
+      setInter((s) => ({ ...onPointerCancel(s), pending: null }))
+      return
+    }
+    active.current = e.pointerId
     svgRef.current?.setPointerCapture?.(e.pointerId)
     setInter((s) => onPointerMove(s, pointOf(e)))
   }
   const handleMove = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (disabled) return
+    if (disabled || e.pointerId !== active.current) return
     setInter((s) => onPointerMove(s, pointOf(e)))
   }
   const handleUp = (e: React.PointerEvent<SVGSVGElement>) => {
-    if (disabled) return
+    const isActive = e.pointerId === active.current
+    release(e.pointerId)
+    if (disabled || !isActive) return
     const p = pointOf(e)
     const stoneTapped = !!p && !isEmpty(p)
     // stone taps never go through the double-tap confirmation
@@ -69,7 +90,10 @@ export function Board(props: BoardProps) {
     if (isEmpty(commit)) props.onPlay(commit)
     else props.onStoneTap?.(commit)
   }
-  const handleCancel = () => setInter((s) => onPointerCancel(s))
+  const handleCancel = (e: React.PointerEvent<SVGSVGElement>) => {
+    release(e.pointerId)
+    setInter((s) => onPointerCancel(s))
+  }
 
   const ghost = isEmpty(inter.pending) ? inter.pending : isEmpty(inter.hover) ? inter.hover : null
   const ghostFill = toPlay === 1 ? '#111' : '#fff'

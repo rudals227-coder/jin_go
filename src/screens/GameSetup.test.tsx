@@ -66,3 +66,13 @@ it('caps targets at 1..5', async () => {
   for (let i = 0; i < 7; i++) await user.click(down)
   expect(screen.getByTestId('target-2').textContent).toBe('1')
 })
+
+it('lets one profile play both colours', async () => {
+  const user = userEvent.setup()
+  const solo = await createProfile('아이', '🐯')
+  await updateAppSettings({ lastProfileId: solo.id })
+  renderSetup()
+  await user.click(await screen.findByRole('button', { name: '시작' }))
+  await screen.findByText('PLAY')
+  expect((await loadCurrentGame())?.setup).toMatchObject({ blackProfileId: solo.id, whiteProfileId: solo.id })
+})

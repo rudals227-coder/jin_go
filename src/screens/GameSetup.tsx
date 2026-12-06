@@ -19,9 +19,8 @@ export default function GameSetup() {
     void getAppSettings().then(s => {
       const last = s.lastGameSetup
       const exists = (id: string) => profiles.some(p => p.id === id)
-      const other = profiles.find(p => p.id !== profile.id)?.id ?? ''
+      const other = profiles.find(p => p.id !== profile.id)?.id ?? profile.id
       const keepPlayers = !!last && exists(last.blackProfileId) && exists(last.whiteProfileId)
-        && last.blackProfileId !== last.whiteProfileId
         && (last.blackProfileId === profile.id || last.whiteProfileId === profile.id)
       setSetup({
         kind: 'capture', size: last?.size ?? 5,
@@ -39,7 +38,7 @@ export default function GameSetup() {
   const setTarget = (c: Color, d: number) =>
     set({ targets: { ...setup.targets, [c]: Math.min(5, Math.max(1, setup.targets[c] + d)) } })
   const setDisplay = (k: keyof Setup['display']) => set({ display: { ...setup.display, [k]: !setup.display[k] } })
-  const valid = !!setup.blackProfileId && !!setup.whiteProfileId && setup.blackProfileId !== setup.whiteProfileId
+  const valid = !!setup.blackProfileId && !!setup.whiteProfileId
 
   const start = async () => {
     await updateAppSettings({ lastGameSetup: setup })
@@ -88,9 +87,9 @@ export default function GameSetup() {
         <h2>대국자</h2>
         {playerSelect(1)}
         {playerSelect(2)}
-        {profiles.length < 2 ? (
-          <p className="hint">대국하려면 프로필이 2개 필요해요. <Link to="/">프로필 추가</Link></p>
-        ) : !valid ? <p className="hint">흑과 백은 서로 다른 사람이어야 해요.</p> : null}
+        {setup.blackProfileId === setup.whiteProfileId ? (
+          <p className="hint">혼자 흑과 백을 모두 둬요. 전적에는 남지 않아요.</p>
+        ) : null}
       </section>
       <section>
         <h2>목표</h2>

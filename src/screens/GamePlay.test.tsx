@@ -107,3 +107,21 @@ it('one more game starts fresh with the same setup', async () => {
   await vi.waitFor(() => expect(screen.queryAllByTestId('stone-b')).toHaveLength(0))
   await vi.waitFor(async () => expect((await loadCurrentGame())?.moves).toEqual([]))
 })
+
+it('self-play shows the winner without a head-to-head record line', async () => {
+  const kid = await createProfile('아이', '🐯')
+  await updateAppSettings({ lastProfileId: kid.id })
+  await saveCurrentGame({ kind: 'capture', size: 5, blackProfileId: kid.id, whiteProfileId: kid.id,
+    targets: { 1: 1, 2: 1 }, allowUndo: true, display: { atari: true, liberties: false, lastMove: true } }, [])
+  render(
+    <ProfileProvider>
+      <MemoryRouter initialEntries={['/game/play']}>
+        <Routes><Route path="/game/play" element={<GamePlay />} /></Routes>
+      </MemoryRouter>
+    </ProfileProvider>,
+  )
+  await screen.findByTestId('board')
+  tap('a2'); tap('a1'); tap('b1')
+  expect(await screen.findByText('아이 승리!')).toBeTruthy()
+  expect(screen.queryByText(/승 \d+패/)).toBeNull()
+})

@@ -128,7 +128,7 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
           <div className="result">
             <h2>{playerName(winner)} 승리!</h2>
             <p>{session.endReason === 'resign' ? '기권' : '따내기'}</p>
-            <p>{playerName(1)} {wins.b}승 {wins.w}패</p>
+            {setup.blackProfileId !== setup.whiteProfileId ? <p>{playerName(1)} {wins.b}승 {wins.w}패</p> : null}
             <div className="row">
               <button className="primary" onClick={onAgain}>한 판 더</button>
               <button onClick={onHome}>홈</button>
