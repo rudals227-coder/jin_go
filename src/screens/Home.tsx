@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import InstallGuide from '../components/InstallGuide'
+import { josa } from '../lib/korean'
 import type { CurrentGame } from '../lib/storage/db'
 import { loadCurrentGame } from '../lib/storage/repo'
 import { useCurrentProfile } from '../state/ProfileContext'
@@ -21,7 +22,7 @@ export default function Home() {
     if (b === w) return `혼자 ${where}`
     const otherId = b === profile.id ? w : w === profile.id ? b : null
     const names = [b, w].map(id => profiles.find(p => p.id === id)?.name ?? '?')
-    return otherId ? `${profiles.find(p => p.id === otherId)?.name ?? '?'}와 ${where}` : `${names[0]} · ${names[1]} ${where}`
+    return otherId ? `${josa(profiles.find(p => p.id === otherId)?.name ?? '?', '과', '와')} ${where}` : `${names[0]} · ${names[1]} ${where}`
   }
 
   return (
