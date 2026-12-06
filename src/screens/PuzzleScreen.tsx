@@ -59,6 +59,8 @@ function PuzzleView({ stage, n, puzzle: p, profileId, prefs, onAgain }: {
   const pt = (l: string) => parsePoint(l, p.size)
   const focus = p.hint.focus.map(pt)
   const isGoal = p.type === 'goal'
+  // Hint marks belong to the question; once solved they would sit on captured or newly played points.
+  const showHints = s.phase !== 'solved'
 
   const atariGroups = isGoal && atari
     ? getAllGroups(s.state.board).filter(g => g.liberties.length === 1).map(g => g.stones) : []
@@ -95,13 +97,13 @@ function PuzzleView({ stage, n, puzzle: p, profileId, prefs, onAgain }: {
       <div className="board-area">
         {pill ? <p className="illegal-msg" role="status">{pill}</p> : null}
         <Board size={p.size} board={s.state.board} toPlay={s.state.toPlay}
-          lastMove={s.state.lastMove && s.state.lastMove !== 'pass' ? s.state.lastMove : null}
+          lastMove={s.numbers.length === 0 && s.state.lastMove && s.state.lastMove !== 'pass' ? s.state.lastMove : null}
           atariGroups={atariGroups} libertyPoints={libertyPoints} illegalAt={s.illegal?.point ?? null}
           doubleTap={prefs.doubleTap} disabled={!isGoal || s.phase !== 'play'}
           onPlay={q => s.play(pointToLabel(q, p.size))}
           onStoneTap={q => setTapped(t => (t && t.x === q.x && t.y === q.y ? null : q))}
-          focusStones={!isGoal || s.hintLevel >= 1 ? focus : []}
-          hintAt={isGoal && s.hintLevel === 2 ? pt(p.answers[0]) : null}
+          focusStones={showHints && (!isGoal || s.hintLevel >= 1) ? focus : []}
+          hintAt={showHints && isGoal && s.hintLevel === 2 ? pt(p.answers[0]) : null}
           numbers={s.numbers} />
       </div>
       {!isGoal ? (

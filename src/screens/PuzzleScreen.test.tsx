@@ -184,3 +184,21 @@ it('goes to the profile picker without a profile', async () => {
   renderAt('/practice/1/1', <Route path="/practice/:stage/:n" element={<PuzzleScreen />} />)
   expect(await screen.findByText('PICKER')).toBeTruthy()
 })
+
+it('clears hint marks once solved', async () => {
+  await open('/practice/1/1')
+  await userEvent.click(await screen.findByRole('button', { name: '💡 힌트' }))
+  await userEvent.click(screen.getByRole('button', { name: '💡 힌트 1/2' }))
+  tap('c2')
+  await screen.findByRole('heading', { name: '정답!' })
+  expect(screen.queryAllByTestId('focus-ring')).toHaveLength(0)
+  expect(screen.queryAllByTestId('hint-ghost')).toHaveLength(0)
+})
+
+it('draws move numbers without the last-move mark during a replay', async () => {
+  await open('/practice/1/1')
+  await screen.findByTestId('board')
+  tap('b2')
+  await screen.findByText('백이 도망갔어요')
+  expect(screen.queryAllByTestId('last-move')).toHaveLength(0)
+})
