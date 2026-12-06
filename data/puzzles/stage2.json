@@ -1,0 +1,70 @@
+[
+  { "id": "s2-01", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["b4"], "white": ["b3", "c4"] },
+    "mission": "흑 차례 · 백 돌을 끊으세요", "hint": { "focus": ["b3", "c4"] },
+    "goal": { "kind": "cut", "stones": ["b3", "c4"] }, "answers": ["c3"], "success": "백 돌을 끊었어요",
+    "refutations": { "d3": { "moves": ["c3"], "say": "백이 이었어요" } } },
+
+  { "id": "s2-02", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["d2"], "white": ["c2", "d3"] },
+    "mission": "흑 차례 · 백 돌을 끊으세요", "hint": { "focus": ["c2", "d3"] },
+    "goal": { "kind": "cut", "stones": ["c2", "d3"] }, "answers": ["c3"], "success": "백 돌을 끊었어요",
+    "refutations": { "b4": { "moves": ["c3"], "say": "백이 이었어요" } } },
+
+  { "id": "s2-03", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["c4", "c2"], "white": ["b3", "d3"] },
+    "mission": "흑 차례 · 백 돌을 끊으세요", "hint": { "focus": ["b3", "d3"] },
+    "goal": { "kind": "cut", "stones": ["b3", "d3"] }, "answers": ["c3"], "success": "백 돌을 끊었어요",
+    "refutations": { "b4": { "moves": ["c3"], "say": "백이 이었어요" } } },
+
+  { "id": "s2-04", "type": "goal", "size": 7, "toPlay": "black",
+    "setup": { "black": ["c5"], "white": ["c4", "d5"] },
+    "mission": "흑 차례 · 백 돌을 끊으세요", "hint": { "focus": ["c4", "d5"] },
+    "goal": { "kind": "cut", "stones": ["c4", "d5"] }, "answers": ["d4"], "success": "백 돌을 끊었어요",
+    "refutations": { "e3": { "moves": ["d4"], "say": "백이 이었어요" } } },
+
+  { "id": "s2-05", "type": "goal", "size": 7, "toPlay": "black",
+    "setup": { "black": ["d5"], "white": ["c4", "e4"] },
+    "mission": "흑 차례 · 백 돌을 끊으세요", "hint": { "focus": ["c4", "e4"] },
+    "goal": { "kind": "cut", "stones": ["c4", "e4"] }, "answers": ["d4"], "success": "백 돌을 끊었어요",
+    "refutations": { "d3": { "moves": ["d4"], "say": "백이 이었어요" } } },
+
+  { "id": "s2-06", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["c2"], "white": ["b2", "c3"] },
+    "mission": "흑 차례 · 백 돌을 끊으세요", "hint": { "focus": ["b2", "c3"] },
+    "goal": { "kind": "cut", "stones": ["b2", "c3"] }, "answers": ["b3"], "success": "백 돌을 끊었어요" },
+
+  { "id": "s2-07", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["b3", "d3"], "white": ["c4", "c2"] },
+    "mission": "흑 차례 · 흑 돌을 이으세요", "hint": { "focus": ["b3", "d3"] },
+    "goal": { "kind": "connect", "stones": ["b3", "d3"] }, "answers": ["c3"], "success": "흑 돌을 이었어요",
+    "refutations": { "e5": { "moves": ["c3"], "say": "백이 끊었어요" } } },
+
+  { "id": "s2-08", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["b2", "c3"], "white": ["b3"] },
+    "mission": "흑 차례 · 흑 돌을 이으세요", "hint": { "focus": ["b2", "c3"] },
+    "goal": { "kind": "connect", "stones": ["b2", "c3"] }, "answers": ["c1", "c2", "d2"], "success": "흑 돌을 이었어요" },
+
+  { "id": "s2-09", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["b2", "d2"], "white": ["c3"] },
+    "mission": "흑 차례 · 흑 돌을 이으세요", "hint": { "focus": ["b2", "d2"] },
+    "goal": { "kind": "connect", "stones": ["b2", "d2"] }, "answers": ["c2"], "success": "흑 돌을 이었어요",
+    "refutations": { "c1": { "moves": ["c2"], "say": "백이 끊었어요" } } },
+
+  { "id": "s2-10", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["b3", "c4", "d3"], "white": ["c3"] },
+    "mission": "흑 차례 · 흑 돌을 이으세요", "hint": { "focus": ["c3"] },
+    "goal": { "kind": "connect", "stones": ["b3", "c4", "d3"] }, "answers": ["c2"], "success": "빵때림으로 흑 돌을 이었어요",
+    "refutations": { "e5": { "moves": ["c2"], "say": "백이 도망갔어요" } } },
+
+  { "id": "s2-11", "type": "goal", "size": 7, "toPlay": "black",
+    "setup": { "black": ["c4", "e4"], "white": ["d5"] },
+    "mission": "흑 차례 · 흑 돌을 이으세요", "hint": { "focus": ["c4", "e4"] },
+    "goal": { "kind": "connect", "stones": ["c4", "e4"] }, "answers": ["d4"], "success": "흑 돌을 이었어요",
+    "refutations": { "d3": { "moves": ["d4"], "say": "백이 끊었어요" } } },
+
+  { "id": "s2-12", "type": "goal", "size": 7, "toPlay": "black",
+    "setup": { "black": ["c3", "d4"], "white": ["c4"] },
+    "mission": "흑 차례 · 흑 돌을 이으세요", "hint": { "focus": ["c3", "d4"] },
+    "goal": { "kind": "connect", "stones": ["c3", "d4"] }, "answers": ["d2", "d3", "e3"], "success": "흑 돌을 이었어요" }
+]

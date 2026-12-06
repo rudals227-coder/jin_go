@@ -1,0 +1,84 @@
+[
+  { "id": "s1-01", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["b3", "c4", "d3"], "white": ["c3"] },
+    "mission": "흑 차례 · 백 돌을 잡으세요", "hint": { "focus": ["c3"] },
+    "goal": { "kind": "capture", "stones": ["c3"] }, "answers": ["c2"], "success": "백 돌 1개를 잡았어요",
+    "refutations": { "b2": { "moves": ["c2"], "say": "백이 도망갔어요" } } },
+
+  { "id": "s1-02", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["a4", "b3"], "white": ["a3"] },
+    "mission": "흑 차례 · 백 돌을 잡으세요", "hint": { "focus": ["a3"] },
+    "goal": { "kind": "capture", "stones": ["a3"] }, "answers": ["a2"], "success": "백 돌 1개를 잡았어요",
+    "refutations": { "c2": { "moves": ["a2"], "say": "백이 도망갔어요" } } },
+
+  { "id": "s1-03", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["b1"], "white": ["a1"] },
+    "mission": "흑 차례 · 귀의 백 돌을 잡으세요", "hint": { "focus": ["a1"] },
+    "goal": { "kind": "capture", "stones": ["a1"] }, "answers": ["a2"], "success": "백 돌 1개를 잡았어요" },
+
+  { "id": "s1-04", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["b3", "c4", "d4", "e3", "d2"], "white": ["c3", "d3"] },
+    "mission": "흑 차례 · 백 돌 2개를 잡으세요", "hint": { "focus": ["c3", "d3"] },
+    "goal": { "kind": "capture", "stones": ["c3", "d3"] }, "answers": ["c2"], "success": "백 돌 2개를 잡았어요" },
+
+  { "id": "s1-05", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["d3", "c2", "e2"], "white": ["b4", "d2"] },
+    "mission": "흑 차례 · 단수인 백 돌을 잡으세요", "hint": { "focus": ["d2"] },
+    "goal": { "kind": "capture", "stones": ["d2", "b4"] }, "answers": ["d1"], "success": "백 돌 1개를 잡았어요",
+    "refutations": { "c4": { "moves": ["d1"], "say": "백이 도망갔어요" } } },
+
+  { "id": "s1-06", "type": "goal", "size": 5, "toPlay": "white",
+    "setup": { "black": ["c3"], "white": ["b3", "c4", "d3"] },
+    "mission": "백 차례 · 흑 돌을 잡으세요", "hint": { "focus": ["c3"] },
+    "goal": { "kind": "capture", "stones": ["c3"] }, "answers": ["c2"], "success": "흑 돌 1개를 잡았어요",
+    "refutations": { "d2": { "moves": ["c2"], "say": "흑이 도망갔어요" } } },
+
+  { "id": "s1-07", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["b2", "c2", "d1"], "white": ["b1", "c1"] },
+    "mission": "흑 차례 · 백 돌 2개를 잡으세요", "hint": { "focus": ["b1", "c1"] },
+    "goal": { "kind": "capture", "stones": ["b1", "c1"] }, "answers": ["a1"], "success": "백 돌 2개를 잡았어요" },
+
+  { "id": "s1-08", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["c3"], "white": ["b3", "d3", "c4"] },
+    "mission": "흑 차례 · 단수인 흑 돌을 살리세요", "hint": { "focus": ["c3"] },
+    "goal": { "kind": "escape", "stones": ["c3"], "minLiberties": 3 }, "answers": ["c2"], "success": "흑 돌이 살았어요 · 활로 3개",
+    "refutations": { "e5": { "moves": ["c2"], "say": "백이 흑 돌을 잡았어요" } } },
+
+  { "id": "s1-09", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["a3"], "white": ["a4", "b3"] },
+    "mission": "흑 차례 · 단수인 흑 돌을 살리세요", "hint": { "focus": ["a3"] },
+    "goal": { "kind": "escape", "stones": ["a3"], "minLiberties": 2 }, "answers": ["a2"], "success": "흑 돌이 살았어요 · 활로 2개",
+    "refutations": { "c2": { "moves": ["a2"], "say": "백이 흑 돌을 잡았어요" } } },
+
+  { "id": "s1-10", "type": "goal", "size": 5, "toPlay": "black",
+    "setup": { "black": ["c3", "d4", "e3"], "white": ["b3", "c4", "d3"] },
+    "mission": "흑 차례 · 단수인 흑 돌을 살리세요", "hint": { "focus": ["c3"] },
+    "goal": { "kind": "escape", "stones": ["c3"], "minLiberties": 2 }, "answers": ["c2", "d2"], "success": "흑 돌이 살았어요",
+    "refutations": { "e5": { "moves": ["c2"], "say": "백이 흑 돌을 잡았어요" } } },
+
+  { "id": "s1-11", "type": "goal", "size": 5, "toPlay": "white",
+    "setup": { "black": ["b3", "d3", "c2"], "white": ["c3"] },
+    "mission": "백 차례 · 단수인 백 돌을 살리세요", "hint": { "focus": ["c3"] },
+    "goal": { "kind": "escape", "stones": ["c3"], "minLiberties": 3 }, "answers": ["c4"], "success": "백 돌이 살았어요 · 활로 3개",
+    "refutations": { "e1": { "moves": ["c4"], "say": "흑이 백 돌을 잡았어요" } } },
+
+  { "id": "s1-12", "type": "choice", "size": 5, "toPlay": "black",
+    "setup": { "black": ["c3"], "white": [] },
+    "mission": "흑 돌의 활로는 몇 개일까요?", "hint": { "focus": ["c3"] },
+    "options": ["1", "2", "3", "4"], "answer": 3, "verify": { "kind": "liberties", "stone": "c3" } },
+
+  { "id": "s1-13", "type": "choice", "size": 5, "toPlay": "black",
+    "setup": { "black": ["c3"], "white": ["b3"] },
+    "mission": "흑 돌의 활로는 몇 개일까요?", "hint": { "focus": ["c3"] },
+    "options": ["1", "2", "3", "4"], "answer": 2, "verify": { "kind": "liberties", "stone": "c3" } },
+
+  { "id": "s1-14", "type": "choice", "size": 5, "toPlay": "black",
+    "setup": { "black": ["a1"], "white": [] },
+    "mission": "귀에 있는 흑 돌의 활로는 몇 개일까요?", "hint": { "focus": ["a1"] },
+    "options": ["1", "2", "3", "4"], "answer": 1, "verify": { "kind": "liberties", "stone": "a1" } },
+
+  { "id": "s1-15", "type": "choice", "size": 5, "toPlay": "black",
+    "setup": { "black": ["c3", "d3"], "white": ["b3", "c4", "d2"] },
+    "mission": "붙어 있는 흑 돌 2개의 활로는 모두 몇 개일까요?", "hint": { "focus": ["c3", "d3"] },
+    "options": ["2", "3", "4", "5"], "answer": 1, "verify": { "kind": "liberties", "stone": "c3" } }
+]
