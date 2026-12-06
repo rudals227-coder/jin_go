@@ -164,6 +164,10 @@ describe('profile display settings', () => {
     expect(await getProfileSettings('a')).toEqual({ profileId: 'a', atari: 'off', liberties: 'on' });
     expect(await getProfileSettings('b')).toMatchObject({ atari: 'auto' });
   });
+  it('keeps both choices when two are saved at once', async () => {
+    await Promise.all([setProfileDisplay('a', 'atari', 'off'), setProfileDisplay('a', 'liberties', 'on')]);
+    expect(await getProfileSettings('a')).toEqual({ profileId: 'a', atari: 'off', liberties: 'on' });
+  });
 });
 
 it('deletes puzzle progress with the profile', async () => {

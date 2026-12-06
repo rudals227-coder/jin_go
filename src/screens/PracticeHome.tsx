@@ -13,9 +13,11 @@ export default function PracticeHome() {
 
   const done = solvedIds(progress)
   // The grid opens on the stage of the latest solve; stage 1 when nothing is solved yet.
-  const latest = [...progress.values()].filter(r => r.solvedAt !== null)
+  // Rows of puzzles no longer in the data are skipped.
+  const stageOfId = (id: string) => STAGES.find(s => s.puzzles.some(p => p.id === id))?.stage
+  const latest = [...progress.values()].filter(r => r.solvedAt !== null && stageOfId(r.puzzleId))
     .sort((a, b) => (b.solvedAt ?? 0) - (a.solvedAt ?? 0))[0]
-  const latestStage = STAGES.find(s => s.puzzles.some(p => p.id === latest?.puzzleId))?.stage ?? 1
+  const latestStage = (latest && stageOfId(latest.puzzleId)) ?? 1
 
   return (
     <main className="screen practice">

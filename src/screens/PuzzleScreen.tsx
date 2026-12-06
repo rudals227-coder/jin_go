@@ -20,7 +20,7 @@ interface Prefs { atari: boolean; liberties: boolean; sound: boolean; doubleTap:
 export default function PuzzleScreen() {
   const { stage: sp, n: np } = useParams()
   const { profile, ready } = useCurrentProfile()
-  const [prefs, setPrefs] = useState<{ id: string; v: Prefs } | null>(null)
+  const [prefs, setPrefs] = useState<{ id: string; stage: number; v: Prefs } | null>(null)
   const [round, setRound] = useState(0)
   const stage = stageOf(Number(sp))
   const n = Number(np)
@@ -30,7 +30,7 @@ export default function PuzzleScreen() {
     if (!profile || !stage) return
     let alive = true
     void Promise.all([getProfileSettings(profile.id), getAppSettings()]).then(([ps, app]) => {
-      if (alive) setPrefs({ id: profile.id, v: { ...resolveDisplay(ps, stage.stage), sound: app.sound, doubleTap: app.doubleTap } })
+      if (alive) setPrefs({ id: profile.id, stage: stage.stage, v: { ...resolveDisplay(ps, stage.stage), sound: app.sound, doubleTap: app.doubleTap } })
     })
     return () => { alive = false }
   }, [profile, stage])
@@ -38,7 +38,7 @@ export default function PuzzleScreen() {
   if (!stage || !puzzle || n < 1) return <Navigate to="/practice" replace />
   if (!ready) return null
   if (!profile) return <Navigate to="/" replace />
-  if (!prefs || prefs.id !== profile.id) return null
+  if (!prefs || prefs.id !== profile.id || prefs.stage !== stage.stage) return null
   return (
     <PuzzleView key={`${puzzle.id}-${round}`} stage={stage} n={n} puzzle={puzzle} profileId={profile.id}
       prefs={prefs.v} onAgain={() => setRound(r => r + 1)} />

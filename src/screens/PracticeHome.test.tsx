@@ -56,6 +56,16 @@ it('opens the grid of the stage solved most recently', async () => {
   expect(screen.getByText('GRID 2')).toBeTruthy()
 })
 
+it('ignores a removed puzzle when picking the grid stage', async () => {
+  const p = await kid()
+  await solve(p.id, ['s2-01'])
+  await new Promise(r => setTimeout(r, 5))
+  await solve(p.id, ['s9-99'])
+  show()
+  await userEvent.click(await screen.findByRole('button', { name: /문제 번호 보기/ }))
+  expect(screen.getByText('GRID 2')).toBeTruthy()
+})
+
 it('opens stage 1 grid when nothing is solved', async () => {
   await kid()
   show()

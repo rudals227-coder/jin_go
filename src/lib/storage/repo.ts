@@ -166,6 +166,9 @@ export async function getProfileSettings(profileId: string): Promise<ProfileSett
 export async function setProfileDisplay(
   profileId: string, key: 'atari' | 'liberties', mode: DisplayMode,
 ): Promise<void> {
-  const cur = await getProfileSettings(profileId);
-  await db.profileSettings.put({ ...cur, [key]: mode });
+  // One transaction, so two quick taps on different rows cannot both read the old row.
+  await db.transaction('rw', db.profileSettings, async () => {
+    const cur = await getProfileSettings(profileId);
+    await db.profileSettings.put({ ...cur, [key]: mode });
+  });
 }

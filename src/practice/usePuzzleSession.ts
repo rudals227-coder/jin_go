@@ -59,7 +59,8 @@ export function usePuzzleSession(p: Puzzle, profileId: string, sound: boolean): 
   const later = (ms: number, fn: () => void) => {
     timers.current.push(window.setTimeout(() => { if (alive.current) fn() }, ms))
   }
-  const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current = [] }
+  // Empty the array in place: the unmount cleanup holds this same array.
+  const clearTimers = () => { timers.current.forEach(clearTimeout); timers.current.length = 0 }
   const toPhase = (ph: PuzzlePhase) => { phaseRef.current = ph; setPhase(ph) }
   const markOnce = () => {
     if (tried.current) return
@@ -75,7 +76,10 @@ export function usePuzzleSession(p: Puzzle, profileId: string, sound: boolean): 
     playSound('win', sound)
     void recordSolve(profileId, p.id, {
       wrongTries: wrongTries.current, usedHint: usedHint.current, timeMs: Date.now() - startedAt.current,
-    }).then(r => { if (alive.current) setFirstTryCorrect(r.firstTryCorrect) })
+    }).then(r => {
+      // The stored ★ never changes; the sheet shows it only when this solve was clean too.
+      if (alive.current) setFirstTryCorrect(r.firstTryCorrect && wrongTries.current === 0 && !usedHint.current)
+    })
       .catch(err => console.error('progress save failed', err))
   }
   const wrong = () => {

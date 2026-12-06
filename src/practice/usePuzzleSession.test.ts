@@ -120,3 +120,28 @@ it('stops its timers when unmounted mid-replay', async () => {
   expect(err).not.toHaveBeenCalled()
   err.mockRestore()
 })
+
+it('clears pending replay timers when the screen closes, even after an illegal tap', () => {
+  const set = vi.spyOn(window, 'setTimeout')
+  const clear = vi.spyOn(window, 'clearTimeout')
+  const { result, unmount } = start(capture)
+  act(() => result.current.play('a1'))
+  set.mockClear()
+  act(() => result.current.play('b2'))
+  const pending = set.mock.results.map(r => r.value as number)
+  expect(pending.length).toBeGreaterThan(0)
+  unmount()
+  const cleared = new Set(clear.mock.calls.map(c => c[0]))
+  expect(pending.filter(id => !cleared.has(id))).toEqual([])
+  set.mockRestore(); clear.mockRestore()
+})
+
+it('shows no star when a starred puzzle is solved again with a hint', async () => {
+  await db.progress.put({ profileId: 'kid', puzzleId: 'cap', solved: true, firstTryCorrect: true, solvedAt: 1 })
+  const { result } = start(capture)
+  act(() => result.current.hint())
+  act(() => result.current.play('c2'))
+  await waitFor(() => expect(result.current.firstTryCorrect).not.toBeNull())
+  expect(result.current.firstTryCorrect).toBe(false)
+  expect(await listProgress('kid')).toMatchObject([{ puzzleId: 'cap', firstTryCorrect: true }])
+})
