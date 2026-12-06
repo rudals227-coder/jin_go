@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { Color } from '@engine'
+import { DotPicker, FacePicker, Pill } from '../components/pickers'
 import type { GameSetup as Setup } from '../lib/storage/db'
 import { clearCurrentGame, getAppSettings, saveCurrentGame, updateAppSettings } from '../lib/storage/repo'
 import { useCurrentProfile } from '../state/ProfileContext'
 
-const SIZES = [5, 7, 9] as const
-const COLOR_NAME: Record<Color, string> = { 1: '흑', 2: '백' }
+/** Board tiles: picking one also sets both capture targets. */
+const BOARDS = [
+  { size: 5, target: 1 },
+  { size: 7, target: 2 },
+  { size: 9, target: 3 },
+] as const
 
 export default function GameSetup() {
   const { profile, profiles, ready } = useCurrentProfile()
   const navigate = useNavigate()
   const [setup, setSetup] = useState<Setup | null>(null)
+  const [more, setMore] = useState(false)
 
   useEffect(() => {
     if (!ready) return
@@ -35,10 +41,8 @@ export default function GameSetup() {
 
   if (!setup) return null
   const set = (patch: Partial<Setup>) => setSetup({ ...setup, ...patch })
-  const setTarget = (c: Color, d: number) =>
-    set({ targets: { ...setup.targets, [c]: Math.min(5, Math.max(1, setup.targets[c] + d)) } })
-  const setDisplay = (k: keyof Setup['display']) => set({ display: { ...setup.display, [k]: !setup.display[k] } })
-  const valid = !!setup.blackProfileId && !!setup.whiteProfileId
+  const setTarget = (c: Color, n: number) => set({ targets: { ...setup.targets, [c]: n } })
+  const flip = (k: keyof Setup['display']) => set({ display: { ...setup.display, [k]: !setup.display[k] } })
 
   const start = async () => {
     await updateAppSettings({ lastGameSetup: setup })
@@ -47,63 +51,62 @@ export default function GameSetup() {
     navigate('/game/play')
   }
 
-  const playerSelect = (c: Color) => {
-    const key = c === 1 ? 'blackProfileId' : 'whiteProfileId'
-    return (
-      <label className="field">{COLOR_NAME[c]}
-        <select aria-label={`${COLOR_NAME[c]} 대국자`} value={setup[key]} onChange={e => set({ [key]: e.target.value })}>
-          <option value="" disabled>선택</option>
-          {profiles.map(p => <option key={p.id} value={p.id}>{p.avatar} {p.name}</option>)}
-        </select>
-      </label>
-    )
-  }
-  const stepper = (c: Color) => (
-    <div className="field">
-      <span>{COLOR_NAME[c]} 목표 (따낼 돌)</span>
-      <div className="stepper">
-        <button aria-label={`${COLOR_NAME[c]} 목표 줄이기`} disabled={setup.targets[c] <= 1} onClick={() => setTarget(c, -1)}>−</button>
-        <output data-testid={`target-${c}`}>{setup.targets[c]}</output>
-        <button aria-label={`${COLOR_NAME[c]} 목표 늘리기`} disabled={setup.targets[c] >= 5} onClick={() => setTarget(c, 1)}>+</button>
-      </div>
-    </div>
-  )
-  const toggle = (label: string, on: boolean, flip: () => void) => (
-    <label className="toggle"><input type="checkbox" checked={on} onChange={flip} /> {label}</label>
-  )
-
   return (
-    <main className="screen">
-      <header className="top"><Link to="/home">← 홈</Link><h1>따내기 바둑</h1></header>
+    <main className="screen setup">
+      <header className="top"><Link to="/home" className="back">← 홈</Link><h1>따내기 바둑</h1></header>
+
       <section>
-        <h2>판 크기</h2>
-        <div className="segment">
-          {SIZES.map(s => (
-            <button key={s} aria-pressed={setup.size === s} onClick={() => set({ size: s })}>{s}×{s}</button>
-          ))}
-        </div>
-      </section>
-      <section>
-        <h2>대국자</h2>
-        {playerSelect(1)}
-        {playerSelect(2)}
+        <h2><span className="stone-icon b" aria-hidden /> 흑 · 먼저 둘 사람</h2>
+        <FacePicker label="흑" profiles={profiles} value={setup.blackProfileId}
+          onChange={id => set({ blackProfileId: id })} />
+        <button type="button" className="swap"
+          onClick={() => set({ blackProfileId: setup.whiteProfileId, whiteProfileId: setup.blackProfileId })}>
+          ⇅ 흑백 바꾸기
+        </button>
+        <h2><span className="stone-icon w" aria-hidden /> 백</h2>
+        <FacePicker label="백" profiles={profiles} value={setup.whiteProfileId}
+          onChange={id => set({ whiteProfileId: id })} />
         {setup.blackProfileId === setup.whiteProfileId ? (
           <p className="hint">혼자 흑과 백을 모두 둬요. 전적에는 남지 않아요.</p>
         ) : null}
       </section>
+
       <section>
-        <h2>목표</h2>
-        {stepper(1)}
-        {stepper(2)}
+        <h2>판</h2>
+        <div className="board-tiles">
+          {BOARDS.map(b => (
+            <button key={b.size} type="button" className="board-tile" aria-pressed={setup.size === b.size}
+              aria-label={`${b.size}줄 · ${b.target}개`}
+              onClick={() => set({ size: b.size, targets: { 1: b.target, 2: b.target } })}>
+              <span className={`mini-grid g${b.size}`} aria-hidden />
+              <span>{b.size}줄 · {b.target}개</span>
+            </button>
+          ))}
+        </div>
+        <p className="hint">판을 고르면 이기는 데 필요한 따낸 돌 수도 같이 정해져요</p>
       </section>
-      <section>
-        <h2>규칙과 표시</h2>
-        {toggle('무르기 허용', setup.allowUndo, () => set({ allowUndo: !setup.allowUndo }))}
-        {toggle('단수 경고', setup.display.atari, () => setDisplay('atari'))}
-        {toggle('활로 표시 (돌을 탭)', setup.display.liberties, () => setDisplay('liberties'))}
-        {toggle('마지막 수 표시', setup.display.lastMove, () => setDisplay('lastMove'))}
-      </section>
-      <button className="primary big" disabled={!valid} onClick={start}>시작</button>
+
+      <button type="button" className="more" aria-expanded={more} onClick={() => setMore(m => !m)}>
+        ⚙ 자세히 {more ? '▾' : '▸'}
+      </button>
+      {more ? (
+        <section className="more-panel">
+          <h2>몇 개 따내면 이길까요?</h2>
+          <div className="target-row"><span className="stone-icon b" aria-hidden />
+            <DotPicker label="흑 목표" value={setup.targets[1]} onChange={n => setTarget(1, n)} /></div>
+          <div className="target-row"><span className="stone-icon w" aria-hidden />
+            <DotPicker label="백 목표" value={setup.targets[2]} onChange={n => setTarget(2, n)} /></div>
+          <h2>도움</h2>
+          <div className="pills">
+            <Pill on={setup.allowUndo} onToggle={() => set({ allowUndo: !setup.allowUndo })}>↩ 무르기</Pill>
+            <Pill on={setup.display.atari} onToggle={() => flip('atari')}>⚠ 단수 경고</Pill>
+            <Pill on={setup.display.liberties} onToggle={() => flip('liberties')}>• 활로 표시</Pill>
+            <Pill on={setup.display.lastMove} onToggle={() => flip('lastMove')}>◎ 마지막 수</Pill>
+          </div>
+        </section>
+      ) : null}
+
+      <button type="button" className="primary big start" onClick={start}>시작</button>
     </main>
   )
 }

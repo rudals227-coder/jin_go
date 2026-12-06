@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { db, type GameSetup as Setup } from '../lib/storage/db'
@@ -25,6 +25,12 @@ async function twoProfiles() {
   await updateAppSettings({ lastProfileId: a.id })
   return { a, b }
 }
+const group = (name: string) => screen.getByRole('radiogroup', { name })
+const startAndLoad = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole('button', { name: '시작' }))
+  await screen.findByText('PLAY')
+  return (await loadCurrentGame())!
+}
 
 it('starts a game with chosen size and per-color targets', async () => {
   const user = userEvent.setup()
@@ -32,39 +38,65 @@ it('starts a game with chosen size and per-color targets', async () => {
   await saveCurrentGame({ kind: 'capture', size: 9, blackProfileId: b.id, whiteProfileId: a.id,
     targets: { 1: 1, 2: 1 }, allowUndo: true, display: { atari: true, liberties: false, lastMove: true } }, ['c3'])
   renderSetup()
-  await user.click(await screen.findByRole('button', { name: '7×7' }))
-  await user.click(screen.getByRole('button', { name: '흑 목표 늘리기' }))
-  await user.click(screen.getByRole('button', { name: '흑 목표 늘리기' }))
-  await user.click(screen.getByRole('button', { name: '시작' }))
-  await screen.findByText('PLAY')
-  const cur = await loadCurrentGame()
-  expect(cur?.setup).toMatchObject({ size: 7, targets: { 1: 3, 2: 1 }, blackProfileId: a.id, whiteProfileId: b.id })
-  expect(cur?.moves).toEqual([])
+  await user.click(await screen.findByRole('button', { name: '7줄 · 2개' }))
+  await user.click(screen.getByRole('button', { name: /자세히/ }))
+  await user.click(within(group('흑 목표')).getByRole('radio', { name: '3' }))
+  const cur = await startAndLoad(user)
+  expect(cur.setup).toMatchObject({ size: 7, targets: { 1: 3, 2: 2 }, blackProfileId: a.id, whiteProfileId: b.id })
+  expect(cur.moves).toEqual([])
   expect((await getAppSettings()).lastGameSetup?.size).toBe(7)
 })
 
+it('board tile sets both targets', async () => {
+  const user = userEvent.setup()
+  await twoProfiles()
+  renderSetup()
+  await user.click(await screen.findByRole('button', { name: '9줄 · 3개' }))
+  expect((await startAndLoad(user)).setup.targets).toEqual({ 1: 3, 2: 3 })
+})
+
+it('custom targets survive', async () => {
+  const user = userEvent.setup()
+  await twoProfiles()
+  renderSetup()
+  await user.click(await screen.findByRole('button', { name: '7줄 · 2개' }))
+  await user.click(screen.getByRole('button', { name: /자세히/ }))
+  await user.click(within(group('백 목표')).getByRole('radio', { name: '5' }))
+  expect((await startAndLoad(user)).setup.targets).toEqual({ 1: 2, 2: 5 })
+})
+
 it('defaults to the last game setup', async () => {
+  const user = userEvent.setup()
   const { a, b } = await twoProfiles()
   const last: Setup = { kind: 'capture', size: 9, blackProfileId: a.id, whiteProfileId: b.id,
     targets: { 1: 2, 2: 4 }, allowUndo: false, display: { atari: false, liberties: true, lastMove: true } }
   await updateAppSettings({ lastGameSetup: last })
   renderSetup()
-  expect((await screen.findByRole('button', { name: '9×9' })).getAttribute('aria-pressed')).toBe('true')
-  expect((screen.getByRole('button', { name: '5×5' })).getAttribute('aria-pressed')).toBe('false')
-  expect(screen.getByTestId('target-1').textContent).toBe('2')
-  expect(screen.getByTestId('target-2').textContent).toBe('4')
+  expect((await screen.findByRole('button', { name: '9줄 · 3개' })).getAttribute('aria-pressed')).toBe('true')
+  expect(screen.getByRole('button', { name: '5줄 · 1개' }).getAttribute('aria-pressed')).toBe('false')
+  await user.click(screen.getByRole('button', { name: /자세히/ }))
+  expect(within(group('흑 목표')).getByRole('radio', { name: '2' }).getAttribute('aria-checked')).toBe('true')
+  expect(within(group('백 목표')).getByRole('radio', { name: '4' }).getAttribute('aria-checked')).toBe('true')
 })
 
-it('caps targets at 1..5', async () => {
+it('swap exchanges black and white', async () => {
   const user = userEvent.setup()
   await twoProfiles()
   renderSetup()
-  const up = await screen.findByRole('button', { name: '백 목표 늘리기' })
-  for (let i = 0; i < 7; i++) await user.click(up)
-  expect(screen.getByTestId('target-2').textContent).toBe('5')
-  const down = screen.getByRole('button', { name: '백 목표 줄이기' })
-  for (let i = 0; i < 7; i++) await user.click(down)
-  expect(screen.getByTestId('target-2').textContent).toBe('1')
+  await user.click(await screen.findByRole('button', { name: /흑백 바꾸기/ }))
+  expect(within(group('흑')).getByRole('radio', { name: '아빠' }).getAttribute('aria-checked')).toBe('true')
+  expect(within(group('백')).getByRole('radio', { name: '아이' }).getAttribute('aria-checked')).toBe('true')
+})
+
+it('five profiles are all selectable', async () => {
+  const user = userEvent.setup()
+  const ids: string[] = []
+  for (const n of ['아이', '아빠', '엄마', '형', '누나']) ids.push((await createProfile(n, '🐯')).id)
+  await updateAppSettings({ lastProfileId: ids[0] })
+  renderSetup()
+  await screen.findByRole('button', { name: '시작' })
+  await user.click(within(group('백')).getByRole('radio', { name: '누나' }))
+  expect((await startAndLoad(user)).setup.whiteProfileId).toBe(ids[4])
 })
 
 it('lets one profile play both colours', async () => {
@@ -72,7 +104,26 @@ it('lets one profile play both colours', async () => {
   const solo = await createProfile('아이', '🐯')
   await updateAppSettings({ lastProfileId: solo.id })
   renderSetup()
-  await user.click(await screen.findByRole('button', { name: '시작' }))
-  await screen.findByText('PLAY')
-  expect((await loadCurrentGame())?.setup).toMatchObject({ blackProfileId: solo.id, whiteProfileId: solo.id })
+  await screen.findByRole('button', { name: '시작' })
+  expect((await startAndLoad(user)).setup).toMatchObject({ blackProfileId: solo.id, whiteProfileId: solo.id })
+})
+
+it('has no dropdowns', async () => {
+  await twoProfiles()
+  const { container } = renderSetup()
+  await screen.findByRole('button', { name: '시작' })
+  expect(container.querySelector('select')).toBeNull()
+})
+
+it('toggles live under 자세히', async () => {
+  const user = userEvent.setup()
+  await twoProfiles()
+  renderSetup()
+  await screen.findByRole('button', { name: '시작' })
+  expect(screen.queryByRole('button', { name: /무르기/ })).toBeNull()
+  await user.click(screen.getByRole('button', { name: /자세히/ }))
+  const undo = screen.getByRole('button', { name: /무르기/ })
+  expect(undo.getAttribute('aria-pressed')).toBe('true')
+  await user.click(undo)
+  expect((await startAndLoad(user)).setup.allowUndo).toBe(false)
 })
