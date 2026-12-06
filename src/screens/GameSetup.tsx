@@ -75,7 +75,9 @@ export default function GameSetup() {
         <h2>판</h2>
         <div className="board-tiles">
           {BOARDS.map(b => (
-            <button key={b.size} type="button" className="board-tile" aria-pressed={setup.size === b.size}
+            // Marked only when this tile is exactly what will be played (custom targets mark none).
+            <button key={b.size} type="button" className="board-tile"
+              aria-pressed={setup.size === b.size && setup.targets[1] === b.target && setup.targets[2] === b.target}
               aria-label={`${b.size}줄 · ${b.target}개`}
               onClick={() => set({ size: b.size, targets: { 1: b.target, 2: b.target } })}>
               <span className={`mini-grid g${b.size}`} aria-hidden />
@@ -83,7 +85,15 @@ export default function GameSetup() {
             </button>
           ))}
         </div>
-        <p className="hint">판을 고르면 이기는 데 필요한 따낸 돌 수도 같이 정해져요</p>
+        {BOARDS.some(b => b.size === setup.size && setup.targets[1] === b.target && setup.targets[2] === b.target) ? (
+          <p className="hint">판을 고르면 이기는 데 필요한 따낸 돌 수도 같이 정해져요</p>
+        ) : (
+          <p className="hint now">
+            {setup.targets[1] === setup.targets[2]
+              ? `지금 목표: ${setup.size}줄 · ${setup.targets[1]}개`
+              : `지금 목표: ${setup.size}줄 · 흑 ${setup.targets[1]}개 / 백 ${setup.targets[2]}개`}
+          </p>
+        )}
       </section>
 
       <button type="button" className="more" aria-expanded={more} onClick={() => setMore(m => !m)}>

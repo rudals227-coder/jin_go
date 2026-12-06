@@ -97,3 +97,25 @@ it('a new profile starts with an animal nobody uses yet', async () => {
   const animals = screen.getByRole('radiogroup', { name: '동물' })
   expect(within(animals).getByRole('radio', { name: '🐻' }).getAttribute('aria-checked')).toBe('true')
 })
+
+it('editing does not pop the keyboard and a backdrop tap keeps unsaved changes', async () => {
+  const user = userEvent.setup()
+  await createProfile('아이', '🐯')
+  renderPicker()
+  await user.click(await screen.findByRole('button', { name: /편집/ }))
+  await user.click(screen.getByRole('button', { name: '아이 바꾸기' }))
+  expect(document.activeElement).not.toBe(screen.getByLabelText('이름'))
+  await user.click(within(screen.getByRole('radiogroup', { name: '동물' })).getByRole('radio', { name: '🦊' }))
+  await user.click(screen.getByTestId('sheet-backdrop'))
+  expect(screen.getByRole('button', { name: '저장' })).toBeTruthy()
+})
+
+it('a backdrop tap closes an untouched editor', async () => {
+  const user = userEvent.setup()
+  await createProfile('아이', '🐯')
+  renderPicker()
+  await user.click(await screen.findByRole('button', { name: /편집/ }))
+  await user.click(screen.getByRole('button', { name: '아이 바꾸기' }))
+  await user.click(screen.getByTestId('sheet-backdrop'))
+  expect(screen.queryByRole('button', { name: '저장' })).toBeNull()
+})

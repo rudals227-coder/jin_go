@@ -48,7 +48,14 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
   const setup: GameSetup = game.setup
   const session = useGameSession(setup, game.moves)
   // Leave only after queued saves land, so a late clear cannot wipe the next game.
-  const after = (go: () => void) => async () => { await session.whenSaved(); go() }
+  // `leaving` blocks a second tap (children double-tap) from running the action twice.
+  const [leaving, setLeaving] = useState(false)
+  const after = (go: () => void) => async () => {
+    if (leaving) return
+    setLeaving(true)
+    await session.whenSaved()
+    go()
+  }
   const { profiles } = useCurrentProfile()
   const { state, winner } = session
   const [illegal, setIllegal] = useState<{ point: Point; text: string } | null>(null)
@@ -153,8 +160,8 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
                 <span aria-hidden>{black?.avatar}</span> {playerName(1)} <b>{wins.b}</b> : <b>{wins.w}</b> {playerName(2)} <span aria-hidden>{white?.avatar}</span>
               </p>
             ) : null}
-            <button className="primary big" onClick={after(onAgain)}>한 판 더</button>
-            <button className="big" onClick={after(onHome)}>홈으로</button>
+            <button className="primary big" disabled={leaving} onClick={after(onAgain)}>한 판 더</button>
+            <button className="big" disabled={leaving} onClick={after(onHome)}>홈으로</button>
           </div>
         </div>
       ) : null}

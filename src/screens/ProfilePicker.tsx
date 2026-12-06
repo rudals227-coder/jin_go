@@ -90,8 +90,12 @@ function ProfileEditor({ editor, used, onClose, onSaved }: {
 }) {
   const initial = editor.kind === 'edit' ? editor.profile : null
   const [name, setName] = useState(initial?.name ?? '')
-  const [avatar, setAvatar] = useState(initial?.avatar ?? AVATARS.find(a => !used.includes(a)) ?? AVATARS[0])
+  const [startAvatar] = useState(initial?.avatar ?? AVATARS.find(a => !used.includes(a)) ?? AVATARS[0])
+  const [avatar, setAvatar] = useState(startAvatar)
   const [error, setError] = useState<string | null>(null)
+  const changed = name !== (initial?.name ?? '') || avatar !== startAvatar
+  // A tap outside only closes an untouched sheet, so a stray tap (e.g. to hide the keyboard) loses nothing.
+  const onBackdrop = () => { if (!changed) onClose() }
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
@@ -107,10 +111,11 @@ function ProfileEditor({ editor, used, onClose, onSaved }: {
   }
 
   return (
-    <div className="sheet-backdrop" onClick={onClose}>
+    <div className="sheet-backdrop" data-testid="sheet-backdrop" onClick={onBackdrop}>
       <form className="sheet" onSubmit={save} onClick={e => e.stopPropagation()}>
         <h2>{initial ? '프로필 바꾸기' : '새 프로필'}</h2>
-        <input aria-label="이름" placeholder="이름" value={name} maxLength={12} autoFocus
+        {/* A new profile needs a name first; editing often only changes the animal, so no keyboard. */}
+        <input aria-label="이름" placeholder="이름" value={name} maxLength={12} autoFocus={!initial}
           onChange={e => setName(e.target.value)} />
         <div className="avatars" role="radiogroup" aria-label="동물">
           {AVATARS.map(a => (

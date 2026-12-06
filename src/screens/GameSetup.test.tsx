@@ -72,7 +72,8 @@ it('defaults to the last game setup', async () => {
     targets: { 1: 2, 2: 4 }, allowUndo: false, display: { atari: false, liberties: true, lastMove: true } }
   await updateAppSettings({ lastGameSetup: last })
   renderSetup()
-  expect((await screen.findByRole('button', { name: '9줄 · 3개' })).getAttribute('aria-pressed')).toBe('true')
+  expect((await screen.findByRole('button', { name: '9줄 · 3개' })).getAttribute('aria-pressed')).toBe('false')
+  expect(screen.getByText('지금 목표: 9줄 · 흑 2개 / 백 4개')).toBeTruthy()
   expect(screen.getByRole('button', { name: '5줄 · 1개' }).getAttribute('aria-pressed')).toBe('false')
   await user.click(screen.getByRole('button', { name: /자세히/ }))
   expect(within(group('흑 목표')).getByRole('radio', { name: '2' }).getAttribute('aria-checked')).toBe('true')
@@ -126,4 +127,21 @@ it('toggles live under 자세히', async () => {
   expect(undo.getAttribute('aria-pressed')).toBe('true')
   await user.click(undo)
   expect((await startAndLoad(user)).setup.allowUndo).toBe(false)
+})
+
+it('a tile is only marked when its goal is the one that will be played', async () => {
+  const { a, b } = await twoProfiles()
+  await updateAppSettings({ lastGameSetup: { kind: 'capture', size: 7, blackProfileId: a.id, whiteProfileId: b.id,
+    targets: { 1: 1, 2: 3 }, allowUndo: true, display: { atari: true, liberties: false, lastMove: true } } })
+  renderSetup()
+  expect((await screen.findByRole('button', { name: '7줄 · 2개' })).getAttribute('aria-pressed')).toBe('false')
+  expect(screen.getByText('지금 목표: 7줄 · 흑 1개 / 백 3개')).toBeTruthy()
+})
+
+it('marks the tile when the last setup matches it', async () => {
+  const { a, b } = await twoProfiles()
+  await updateAppSettings({ lastGameSetup: { kind: 'capture', size: 9, blackProfileId: a.id, whiteProfileId: b.id,
+    targets: { 1: 3, 2: 3 }, allowUndo: true, display: { atari: true, liberties: false, lastMove: true } } })
+  renderSetup()
+  expect((await screen.findByRole('button', { name: '9줄 · 3개' })).getAttribute('aria-pressed')).toBe('true')
 })

@@ -143,3 +143,15 @@ it('top bar shows the goal and links home and settings', async () => {
   expect(screen.getByRole('link', { name: '홈' }).getAttribute('href')).toBe('/home')
   expect(screen.getByRole('link', { name: '설정' }).getAttribute('href')).toBe('/settings')
 })
+
+it('a double tap on 한 판 더 starts only one new game', async () => {
+  const user = userEvent.setup()
+  await start()
+  tap('a2'); tap('a1'); tap('b1')
+  const again = await screen.findByRole('button', { name: '한 판 더' })
+  await user.dblClick(again)
+  expect(again.hasAttribute('disabled')).toBe(true)
+  await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  await vi.waitFor(async () => expect((await loadCurrentGame())?.moves).toEqual([]))
+  expect(screen.queryAllByTestId('stone-b')).toHaveLength(0)
+})
