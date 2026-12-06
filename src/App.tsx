@@ -7,6 +7,7 @@ import GamePlay from './screens/GamePlay'
 import Settings from './screens/Settings'
 import PracticeHome from './screens/PracticeHome'
 import PuzzleGrid from './screens/PuzzleGrid'
+import PuzzleScreen from './screens/PuzzleScreen'
 
 export default function App() {
   return (
@@ -20,6 +21,7 @@ export default function App() {
           <Route path="/settings" element={<Settings />} />
           <Route path="/practice" element={<PracticeHome />} />
           <Route path="/practice/:stage" element={<PuzzleGrid />} />
+          <Route path="/practice/:stage/:n" element={<PuzzleScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>

@@ -193,3 +193,20 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .puzzle-grid .pz.done { background: #f0fdf4; border-color: #86efac; }
 .puzzle-grid .pz[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.18); }
 .pill[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* ---- practice: puzzle screen ---- */
+.screen.puzzle { max-width: max(320px, min(860px, calc(100dvh - 360px))); }
+.puzzle .board-wrap { max-width: none; }
+.mission { display: flex; align-items: center; gap: 10px; margin: 0; padding: 12px 14px; border-radius: 16px; background: #fff;
+  font-size: 1.1rem; font-weight: 700; }
+.choices { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.choices .choice { min-height: 64px; border-radius: 18px; font-size: 1.5rem; font-weight: 800; background: #fff; }
+.choices .choice.hinted { border-color: #15803d; box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.25); }
+.choices .choice.wrong { border-color: #b91c1c; animation: shake 0.35s ease-in-out; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.actions .act.on { border-color: var(--accent); color: var(--accent); }
+.sheet-backdrop.solved { background: rgba(0, 0, 0, 0.12); }
+.solved .sheet { display: flex; flex-direction: column; gap: 10px; text-align: center; }
+.solved .sheet h2 { font-size: 2rem; color: #15803d; display: block; }
+.solved .sheet p { margin: 0; color: #57534e; }
+.solved .stage-end { font-weight: 800; color: var(--ink); font-size: 1.2rem; }
