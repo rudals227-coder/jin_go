@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { db, type GameSetup } from '../lib/storage/db'
-import { createProfile, saveCurrentGame, updateAppSettings } from '../lib/storage/repo'
+import { createProfile, saveCurrentGame } from '../lib/storage/repo'
 import { ProfileProvider } from '../state/ProfileContext'
 import Home from './Home'
 
@@ -30,34 +30,15 @@ const setupOf = (black: string, white: string, size: 5 | 7 | 9 = 5): GameSetup =
 async function family() {
   const kid = await createProfile('아이', '🐯')
   const dad = await createProfile('아빠', '🐻')
-  await updateAppSettings({ lastProfileId: kid.id })
   return { kid, dad }
 }
 
 it('shows resume only with a current game', async () => {
   await family()
   renderHome()
-  await screen.findByRole('button', { name: /대국/ })
+  await screen.findByRole('button', { name: '대국하기' })
   expect(screen.queryByRole('button', { name: /이어 두기/ })).toBeNull()
   expect(screen.queryByRole('button', { name: /연습/ })).toBeNull()
-})
-
-it('resume card names the opponent and the move number', async () => {
-  const user = userEvent.setup()
-  const { kid, dad } = await family()
-  await saveCurrentGame(setupOf(dad.id, kid.id, 7), ['c3', 'c4', 'd4', 'd5', 'e4'])
-  renderHome()
-  const resume = await screen.findByRole('button', { name: /이어 두기/ })
-  expect(resume.textContent).toContain('아빠와 7줄 · 6수째')
-  await user.click(resume)
-  await screen.findByText('PLAY')
-})
-
-it('self-play resume says 혼자', async () => {
-  const { kid } = await family()
-  await saveCurrentGame(setupOf(kid.id, kid.id), [])
-  renderHome()
-  expect((await screen.findByRole('button', { name: /이어 두기/ })).textContent).toContain('혼자 5줄 · 1수째')
 })
 
 it('gear opens settings', async () => {
@@ -68,18 +49,43 @@ it('gear opens settings', async () => {
   await screen.findByText('SETTINGS')
 })
 
-it('profile chip goes to picker', async () => {
-  const user = userEvent.setup()
-  await family()
-  renderHome()
-  await user.click(await screen.findByRole('link', { name: /아이/ }))
-  await screen.findByText('PICKER')
-})
-
 it('tells once that the saved game could not be loaded', async () => {
   const { kid, dad } = await family()
   await saveCurrentGame(setupOf(kid.id, dad.id), ['c3', 'c3'])
   renderHome()
   expect((await screen.findByRole('status')).textContent).toBe('이어 둘 대국을 불러오지 못했어요')
   expect(screen.queryByRole('button', { name: /이어 두기/ })).toBeNull()
+})
+
+it('resume line names both players and the move', async () => {
+  const user = userEvent.setup()
+  const { kid, dad } = await family()
+  await saveCurrentGame(setupOf(kid.id, dad.id), ['c3'])
+  renderHome()
+  const resume = await screen.findByRole('button', { name: /이어 두기/ })
+  expect(resume.textContent).toContain('🐯 아이 vs 🐻 아빠 · 5줄 · 2수째')
+  await user.click(resume)
+  await screen.findByText('PLAY')
+})
+
+it('self-play resume says 혼자', async () => {
+  const { kid } = await family()
+  await saveCurrentGame(setupOf(kid.id, kid.id), [])
+  renderHome()
+  expect((await screen.findByRole('button', { name: /이어 두기/ })).textContent).toContain('🐯 혼자 · 5줄 · 1수째')
+})
+
+it('resume line survives a deleted player', async () => {
+  const { kid } = await family()
+  await saveCurrentGame(setupOf(kid.id, 'gone'), [])
+  renderHome()
+  expect((await screen.findByRole('button', { name: /이어 두기/ })).textContent).toContain('vs ?')
+})
+
+it('shows home with no profiles', async () => {
+  const user = userEvent.setup()
+  renderHome()
+  expect(await screen.findByText('바둑 두자!')).toBeTruthy()
+  await user.click(screen.getByRole('button', { name: '대국하기' }))
+  await screen.findByText('NEW')
 })

@@ -11,13 +11,13 @@ export default function App() {
     <ProfileProvider>
       <HashRouter>
         <Routes>
-          <Route path="/" element={<ProfileManager />} />
+          <Route path="/" element={<Navigate to="/home" replace />} />
           <Route path="/profiles" element={<ProfileManager />} />
           <Route path="/home" element={<Home />} />
           <Route path="/game/new" element={<GameSetup />} />
           <Route path="/game/play" element={<GamePlay />} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
       </HashRouter>
     </ProfileProvider>
