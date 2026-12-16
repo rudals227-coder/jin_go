@@ -1,6 +1,6 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProfileProvider } from './state/ProfileContext'
-import ProfilePicker from './screens/ProfilePicker'
+import ProfileManager from './screens/ProfileManager'
 import Home from './screens/Home'
 import GameSetup from './screens/GameSetup'
 import GamePlay from './screens/GamePlay'
@@ -11,7 +11,8 @@ export default function App() {
     <ProfileProvider>
       <HashRouter>
         <Routes>
-          <Route path="/" element={<ProfilePicker />} />
+          <Route path="/" element={<ProfileManager />} />
+          <Route path="/profiles" element={<ProfileManager />} />
           <Route path="/home" element={<Home />} />
           <Route path="/game/new" element={<GameSetup />} />
           <Route path="/game/play" element={<GamePlay />} />

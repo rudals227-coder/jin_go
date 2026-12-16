@@ -34,11 +34,11 @@ it('toggles sound and double tap', async () => {
   await vi.waitFor(async () => expect(await getAppSettings()).toMatchObject({ sound: false, doubleTap: true }))
 })
 
-it('profile management opens the picker in edit mode', async () => {
+it('profile management opens /profiles', async () => {
   const user = userEvent.setup()
   renderSettings()
   await user.click(await screen.findByRole('link', { name: /프로필 관리/ }))
-  expect(await screen.findByText('AT /?edit=1')).toBeTruthy()
+  expect(await screen.findByText('AT /profiles')).toBeTruthy()
 })
 
 it('back returns to where settings was opened from', async () => {

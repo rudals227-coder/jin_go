@@ -34,7 +34,7 @@ export default function Settings() {
       </header>
       {row('sound', '🔊', '효과음', '돌 놓기·따내기 소리')}
       {row('doubleTap', '👆', '두 번 탭해서 두기', '실수로 놓는 걸 막아요')}
-      <Link className="set-row link" to="/?edit=1">
+      <Link className="set-row link" to="/profiles">
         <span className="ic" aria-hidden>👥</span>
         <span className="set-text">프로필 관리<small>이름·동물 바꾸기, 지우기</small></span>
         <span aria-hidden>›</span>

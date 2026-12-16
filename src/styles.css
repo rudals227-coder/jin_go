@@ -133,9 +133,6 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .setup .start { margin-top: auto; }
 
 /* ---- profile picker ---- */
-.picker-top { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.picker-top .corner { align-self: flex-end; min-height: 48px; border-radius: 999px; font-size: 0.95rem; }
-.picker-top .corner.on { background: var(--ink); border-color: var(--ink); color: #fff; }
 .picker h1 { text-align: center; }
 .card-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 26px 28px; padding-top: 8px; }
 .card-slot { position: relative; }
