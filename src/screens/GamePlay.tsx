@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { getGroup, opponent, samePoint, type Color, type Point } from '@engine'
+import { getGroup, samePoint, type Color, type Point } from '@engine'
 import { Board } from '../components/board/Board'
-import { josa } from '../lib/korean'
 import { illegalMessage } from '../lib/messages'
 import { playSound } from '../lib/sound'
 import type { CurrentGame, GameSetup, Profile } from '../lib/storage/db'
@@ -94,17 +93,12 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
     setLibertyOf(cur => (cur && (samePoint(cur, p) || getGroup(state.board, cur)?.stones.some(s => samePoint(s, p))) ? null : p))
   }
 
-  const resign = () => {
-    const loser = state.toPlay
-    if (window.confirm(`${playerName(loser)}(${loser === 1 ? '흑' : '백'}) 기권할까요?`)) session.resign(loser)
-  }
-
   const panel = (c: Color) => {
     const active = !winner && state.toPlay === c
     const p = c === 1 ? black : white
     return (
       <div data-testid={c === 1 ? 'player-black' : 'player-white'} aria-current={active ? 'true' : 'false'}
-        className={`player${active ? ' active' : ''}`}>
+        className={`player${active ? ' active' : ''}${c === 2 ? ' flipped' : ''}`}>
         <span className={`stone-icon ${c === 1 ? 'b' : 'w'}`} aria-hidden />
         <span className="player-face" aria-hidden>{p?.avatar}</span>
         <span className="player-name">{playerName(c)}{active ? <small>둘 차례</small> : null}</span>
@@ -126,9 +120,26 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
   const goal = setup.targets[1] === setup.targets[2]
     ? `${setup.size}줄 · ${setup.targets[1]}개 따내면 승리`
     : `${setup.size}줄 · 흑 ${setup.targets[1]}개 / 백 ${setup.targets[2]}개`
-  const reason = winner && (session.endReason === 'resign'
-    ? `${josa(playerName(opponent(winner)), '이', '가')} 기권했어요`
-    : `돌 ${state.captures[winner]}개를 따냈어요`)
+  const reason = winner && `돌 ${state.captures[winner]}개를 따냈어요`
+
+  const resultCard = (top: boolean) => wins ? (
+    <div className={`result${top ? ' flipped' : ''}`} data-testid="result-card">
+      <div className="result-face" aria-hidden>{(winner === 1 ? black : white)?.avatar}</div>
+      <h2>{playerName(winner!)} 승리!</h2>
+      <p className="why">{reason}</p>
+      {setup.blackProfileId !== setup.whiteProfileId ? (
+        <p className="scoreboard" data-testid={top ? undefined : 'scoreboard'}>
+          <span aria-hidden>{black?.avatar}</span> {playerName(1)} <b>{wins.b}</b> : <b>{wins.w}</b> {playerName(2)} <span aria-hidden>{white?.avatar}</span>
+        </p>
+      ) : null}
+      {top ? null : (
+        <>
+          <button className="primary big" disabled={leaving} onClick={after(onAgain)}>한 판 더</button>
+          <button className="big" disabled={leaving} onClick={after(onHome)}>홈으로</button>
+        </>
+      )}
+    </div>
+  ) : null
 
   return (
     <main className="screen game">
@@ -139,32 +150,17 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
       </header>
       {panel(2)}
       <div className="board-area">
-        {illegal ? <p className="illegal-msg" role="status">{illegal.text}</p> : null}
+        {illegal ? <p className={`illegal-msg${state.toPlay === 2 ? ' flipped' : ''}`} role="status">{illegal.text}</p> : null}
         <Board size={setup.size} board={state.board} toPlay={state.toPlay} lastMove={lastMove}
           atariGroups={session.atariGroups} libertyPoints={libertyPoints} illegalAt={illegal?.point ?? null}
           doubleTap={doubleTap} disabled={!!winner} onPlay={session.play} onStoneTap={onStoneTap} />
       </div>
       {panel(1)}
-      <div className="actions">
-        {setup.allowUndo ? (
-          <button className="act" onClick={session.undo} disabled={!!winner || session.moves.length === 0}>↩ 무르기</button>
-        ) : null}
-        <button className="act danger" onClick={resign} disabled={!!winner}>🏳 기권</button>
-      </div>
       {winner && wins ? (
         <div className="overlay" role="dialog" aria-label="대국 결과">
-          <div className="result">
-            <div className="result-face" aria-hidden>{(winner === 1 ? black : white)?.avatar}</div>
-            <h2>{playerName(winner)} 승리!</h2>
-            <p className="why">{reason}</p>
-            {setup.blackProfileId !== setup.whiteProfileId ? (
-              <p className="scoreboard" data-testid="scoreboard">
-                <span aria-hidden>{black?.avatar}</span> {playerName(1)} <b>{wins.b}</b> : <b>{wins.w}</b> {playerName(2)} <span aria-hidden>{white?.avatar}</span>
-              </p>
-            ) : null}
-            <button className="primary big" disabled={leaving} onClick={after(onAgain)}>한 판 더</button>
-            <button className="big" disabled={leaving} onClick={after(onHome)}>홈으로</button>
-          </div>
+          {/* Players sit across the iPad: the top card faces the top (white) player. */}
+          {resultCard(true)}
+          {resultCard(false)}
         </div>
       ) : null}
     </main>

@@ -42,53 +42,10 @@ it('declares capture winner and locks', async () => {
   expect(result.current.lastCaptured).toEqual([pt('a1')]);
 
   act(() => result.current.play(pt('c3')));
-  act(() => result.current.undo());
   expect(result.current.moves).toEqual(['b1', 'a1', 'a2']);
 
   await waitFor(async () => expect(await headToHead('a', 'b')).toEqual({ aWins: 1, bWins: 0 }));
   expect(await loadCurrentGame()).toBeUndefined();
-});
-
-it('resign gives the win to the other side and records it', async () => {
-  const { result } = renderHook(() => useGameSession(setup, ['c3']));
-  act(() => result.current.resign(2));
-  expect(result.current.winner).toBe(1);
-  expect(result.current.endReason).toBe('resign');
-  act(() => result.current.play(pt('d4')));
-  expect(result.current.moves).toEqual(['c3']);
-  await waitFor(async () => expect(await db.games.count()).toBe(1));
-  expect(await loadCurrentGame()).toBeUndefined();
-});
-
-it('undo restores captured stones', async () => {
-  const { result } = renderHook(() => useGameSession({ ...setup, targets: { 1: 2, 2: 2 } }));
-  act(() => result.current.play(pt('b1')));
-  act(() => result.current.play(pt('a1')));
-  act(() => result.current.play(pt('a2')));
-  expect(result.current.winner).toBeNull();
-  expect(result.current.state.captures[1]).toBe(1);
-
-  act(() => result.current.undo());
-  const a1 = pt('a1');
-  expect(result.current.state.board[a1.y][a1.x]).toBe(2);
-  expect(result.current.state.captures[1]).toBe(0);
-  expect(result.current.state.toPlay).toBe(1);
-  expect(result.current.moves).toEqual(['b1', 'a1']);
-  expect(result.current.lastCaptured).toEqual([]);
-  await waitFor(async () => expect((await loadCurrentGame())?.moves).toEqual(['b1', 'a1']));
-});
-
-it('undo is ignored when allowUndo is false', () => {
-  const { result } = renderHook(() => useGameSession({ ...setup, allowUndo: false }, ['c3', 'c2']));
-  act(() => result.current.undo());
-  expect(result.current.moves).toHaveLength(2);
-});
-
-it('undo with no moves is ignored', () => {
-  const { result } = renderHook(() => useGameSession(setup));
-  act(() => result.current.undo());
-  expect(result.current.moves).toEqual([]);
-  expect(result.current.state.toPlay).toBe(1);
 });
 
 it('restores from saved moves', () => {
@@ -97,8 +54,6 @@ it('restores from saved moves', () => {
   expect(result.current.state.board).toEqual(expected.board);
   expect(result.current.state.toPlay).toBe(2);
   expect(result.current.state.captures).toEqual(expected.captures);
-  act(() => result.current.undo());
-  expect(result.current.moves).toHaveLength(2);
 });
 
 it('fills atariGroups only when display.atari is on', () => {

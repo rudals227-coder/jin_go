@@ -71,8 +71,8 @@ it('goes home when there is no current game', async () => {
 it('shows the winner and head-to-head record after a capture', async () => {
   await start()
   tap('a2'); tap('a1'); tap('b1')
-  expect(await screen.findByText('아이 승리!')).toBeTruthy()
-  expect(screen.getByText('돌 1개를 따냈어요')).toBeTruthy()
+  expect(await screen.findAllByText('아이 승리!')).toHaveLength(2)
+  expect(screen.getAllByText('돌 1개를 따냈어요')).toHaveLength(2)
   expect(screen.getByTestId('scoreboard').textContent).toContain('아이 1 : 0 아빠')
 })
 
@@ -105,16 +105,6 @@ it('shows a number instead of dots for big targets', async () => {
   expect(black.getByLabelText('따낸 돌 0 / 1')).toBeTruthy()
 })
 
-it('resign asks for confirmation and the resigning side loses', async () => {
-  const user = userEvent.setup()
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
-  await start()
-  await user.click(screen.getByRole('button', { name: /기권/ }))
-  expect(confirm).toHaveBeenCalled()
-  expect(await screen.findByText('아빠 승리!')).toBeTruthy()
-  expect(within(screen.getByRole('dialog')).getByText('아이가 기권했어요')).toBeTruthy()
-})
-
 it('one more game starts fresh with the same setup', async () => {
   const user = userEvent.setup()
   await start()
@@ -138,14 +128,8 @@ it('self-play shows the winner without a head-to-head record line', async () => 
   )
   await screen.findByTestId('board')
   tap('a2'); tap('a1'); tap('b1')
-  expect(await screen.findByText('아이 승리!')).toBeTruthy()
+  expect(await screen.findAllByText('아이 승리!')).toHaveLength(2)
   expect(screen.queryByTestId('scoreboard')).toBeNull()
-})
-
-it('hides undo when the game does not allow it', async () => {
-  await start({ allowUndo: false })
-  expect(screen.queryByRole('button', { name: /무르기/ })).toBeNull()
-  expect(screen.getByRole('button', { name: /기권/ })).toBeTruthy()
 })
 
 it('top bar shows the goal and links home and settings', async () => {
@@ -171,4 +155,40 @@ it('goes home when the saved game is broken', async () => {
   await start({}, ['c3', 'c3'], false)
   expect(await screen.findByText('HOME')).toBeTruthy()
   expect(await loadCurrentGame()).toBeUndefined()
+})
+
+it('has no undo or resign buttons', async () => {
+  await start({ allowUndo: true }, ['c3'])
+  expect(screen.queryByRole('button', { name: /무르기/ })).toBeNull()
+  expect(screen.queryByRole('button', { name: /기권/ })).toBeNull()
+})
+
+it('the top player panel faces the top player', async () => {
+  await start()
+  expect(screen.getByTestId('player-white').classList.contains('flipped')).toBe(true)
+  expect(screen.getByTestId('player-black').classList.contains('flipped')).toBe(false)
+})
+
+it('illegal message faces whoever is to play', async () => {
+  await start({}, ['a2', 'c3', 'b1'])
+  tap('a1')
+  expect((await screen.findByRole('status')).classList.contains('flipped')).toBe(true)
+})
+
+it('illegal message for black is not flipped', async () => {
+  await start({}, ['c3', 'a2', 'c4', 'b1'])
+  tap('a1')
+  expect((await screen.findByRole('status')).classList.contains('flipped')).toBe(false)
+})
+
+it('shows a result card for each player', async () => {
+  await start()
+  tap('a2'); tap('a1'); tap('b1')
+  const cards = await screen.findAllByTestId('result-card')
+  expect(cards).toHaveLength(2)
+  expect(cards[0].classList.contains('flipped')).toBe(true)
+  expect(cards[1].classList.contains('flipped')).toBe(false)
+  for (const c of cards) expect(within(c).getByText('아이 승리!')).toBeTruthy()
+  expect(within(cards[0]).queryByRole('button')).toBeNull()
+  expect(within(cards[1]).getByRole('button', { name: '한 판 더' })).toBeTruthy()
 })

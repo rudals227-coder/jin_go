@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import {
-  captureWinner, getAllGroups, opponent, playMove, pointToLabel, replay,
+  captureWinner, getAllGroups, playMove, pointToLabel, replay,
   type Color, type GameState, type IllegalReason, type Point,
 } from '@engine';
 import type { GameSetup } from '../lib/storage/db';
@@ -8,20 +8,18 @@ import { addGameRecord, clearCurrentGame, saveCurrentGame } from '../lib/storage
 
 export interface GameSession {
   state: GameState; moves: string[];
-  winner: Color | null; endReason: 'capture' | 'resign' | null;
+  winner: Color | null; endReason: 'capture' | null;
   lastIllegal: { point: Point; reason: IllegalReason } | null;
   lastCaptured: Point[];                      // 직전 수로 따낸 돌(효과음·연출용)
   atariGroups: Point[][];                     // setup.display.atari가 켜졌을 때만 채움
   play(p: Point): void;
-  undo(): void;                               // allowUndo 꺼짐·수 없음·승패 결정 후에는 무시
-  resign(loser: Color): void;
   whenSaved(): Promise<void>;                 // 대기 중인 저장이 모두 끝나면 resolve
 }
 
 interface SessionData {
   moves: string[];
   winner: Color | null;
-  endReason: 'capture' | 'resign' | null;
+  endReason: 'capture' | null;
   lastIllegal: GameSession['lastIllegal'];
   lastCaptured: Point[];
 }
@@ -44,10 +42,10 @@ export function useGameSession(setup: GameSetup, initialMoves: string[] = []): G
   const enqueue = (op: () => Promise<unknown>) => {
     writes.current = writes.current.then(op).catch(err => console.error('game save failed', err));
   };
-  const finish = (moves: string[], winner: Color, reason: 'capture' | 'resign') => {
+  const finish = (moves: string[], winner: Color) => {
     const s = setupRef.current;
     enqueue(async () => {
-      await addGameRecord({ setup: s, moves, winner, reason, playedAt: Date.now() });
+      await addGameRecord({ setup: s, moves, winner, reason: 'capture', playedAt: Date.now() });
       await clearCurrentGame();
     });
   };
@@ -72,26 +70,8 @@ export function useGameSession(setup: GameSetup, initialMoves: string[] = []): G
       moves, lastIllegal: null, lastCaptured: r.captured,
       winner, endReason: winner ? 'capture' : null,
     });
-    if (winner) finish(moves, winner, 'capture');
+    if (winner) finish(moves, winner);
     else enqueue(() => saveCurrentGame(s, moves));
-  }, []);
-
-  const undo = useCallback(() => {
-    const cur = dataRef.current;
-    const s = setupRef.current;
-    if (cur.winner || !s.allowUndo || cur.moves.length === 0) return;
-    const moves = cur.moves.slice(0, -1);
-    stateRef.current = replay(s.size, moves);
-    commit({ ...cur, moves, lastIllegal: null, lastCaptured: [] });
-    enqueue(() => saveCurrentGame(s, moves));
-  }, []);
-
-  const resign = useCallback((loser: Color) => {
-    const cur = dataRef.current;
-    if (cur.winner) return;
-    const winner = opponent(loser);
-    commit({ ...cur, winner, endReason: 'resign', lastIllegal: null });
-    finish(cur.moves, winner, 'resign');
   }, []);
 
   const atariGroups = useMemo(
@@ -103,5 +83,5 @@ export function useGameSession(setup: GameSetup, initialMoves: string[] = []): G
 
   const whenSaved = useCallback(() => writes.current.then(() => undefined), []);
 
-  return { state, ...data, atariGroups, play, undo, resign, whenSaved };
+  return { state, ...data, atariGroups, play, whenSaved };
 }
