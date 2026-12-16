@@ -4,7 +4,7 @@ import type { Color } from '@engine'
 import { Pill } from '../components/pickers'
 import { ProfileEditor } from '../components/ProfileEditor'
 import { josa } from '../lib/korean'
-import type { GameSetup as Setup } from '../lib/storage/db'
+import type { Profile, GameSetup as Setup } from '../lib/storage/db'
 import { clearCurrentGame, getAppSettings, MAX_PROFILES, saveCurrentGame, updateAppSettings } from '../lib/storage/repo'
 import {
   defaultTargets, fillEmpty, HANDICAP_MAX, HANDICAP_MIN, initialPicks, isHandicap, stepTarget, swapPicks, tapPlayer,
@@ -20,7 +20,10 @@ interface Form {
 }
 
 export default function GameSetup() {
-  const { profiles, ready, refresh } = useCurrentProfile()
+  const { profiles: listed, ready, refresh } = useCurrentProfile()
+  // Profiles made on this screen, kept here too so a failed list reload cannot hide a new player.
+  const [made, setMade] = useState<Profile[]>([])
+  const profiles = [...listed, ...made.filter(m => !listed.some(p => p.id === m.id))]
   const navigate = useNavigate()
   const [form, setForm] = useState<Form | null>(null)
   const [adding, setAdding] = useState(false)
@@ -32,13 +35,13 @@ export default function GameSetup() {
     // If the saved settings cannot be read, open with the defaults rather than a blank screen.
     void getAppSettings().catch(() => null).then(s => {
       const last = s?.lastGameSetup ?? null
-      const { size, picks } = initialPicks(last, profiles.map(p => p.id))
+      const { size, picks } = initialPicks(last, listed.map(p => p.id))
       setForm({
         size, picks, handicap: isHandicap(size, picks.targets),
         display: last ? { ...last.display } : { atari: true, liberties: false, lastMove: true },
       })
     })
-  }, [ready, profiles, form])
+  }, [ready, listed, form])
 
   if (!form) return null
   const { size, picks, handicap } = form
@@ -157,8 +160,11 @@ export default function GameSetup() {
         <ProfileEditor editor={{ kind: 'add' }} used={profiles.map(p => p.avatar)} onClose={() => setAdding(false)}
           onSaved={async created => {
             setAdding(false)
-            await refresh()
-            if (created) setPicks(fillEmpty(picks, created.id, size))
+            if (created) {
+              setMade(m => [...m, created])
+              setPicks(fillEmpty(picks, created.id, size))
+            }
+            await refresh().catch(() => {})
           }} />
       ) : null}
     </main>
