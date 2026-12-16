@@ -5,10 +5,10 @@ import { RankList } from '../components/RankList'
 import { rankProfiles } from '../lib/records'
 import type { CurrentGame } from '../lib/storage/db'
 import { familyRecords, loadResumableGame, type Tally } from '../lib/storage/repo'
-import { useCurrentProfile } from '../state/ProfileContext'
+import { useProfiles } from '../state/ProfileContext'
 
 export default function Home() {
-  const { profiles, ready } = useCurrentProfile()
+  const { profiles, ready } = useProfiles()
   const navigate = useNavigate()
   const location = useLocation()
   const [game, setGame] = useState<CurrentGame | null>(null)

@@ -3,10 +3,10 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { ProfileEditor, type Editor } from '../components/ProfileEditor'
 import type { Profile } from '../lib/storage/db'
 import { deleteProfile, MAX_PROFILES } from '../lib/storage/repo'
-import { useCurrentProfile } from '../state/ProfileContext'
+import { useProfiles } from '../state/ProfileContext'
 
 export default function ProfileManager() {
-  const { profiles, ready, refresh } = useCurrentProfile()
+  const { profiles, ready, refresh } = useProfiles()
   const navigate = useNavigate()
   const location = useLocation()
   const [editor, setEditor] = useState<Editor | null>(null)

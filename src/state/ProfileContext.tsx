@@ -26,8 +26,8 @@ export function ProfileProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 
-export function useCurrentProfile(): ProfileCtx {
+export function useProfiles(): ProfileCtx {
   const v = useContext(Ctx)
-  if (!v) throw new Error('useCurrentProfile must be used inside ProfileProvider')
+  if (!v) throw new Error('useProfiles must be used inside ProfileProvider')
   return v
 }

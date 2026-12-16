@@ -10,7 +10,7 @@ import {
   defaultTargets, fillEmpty, HANDICAP_MAX, HANDICAP_MIN, initialPicks, isHandicap, stepTarget, swapPicks, tapPlayer,
   type BoardSize, type Picks,
 } from '../game/setupRules'
-import { useCurrentProfile } from '../state/ProfileContext'
+import { useProfiles } from '../state/ProfileContext'
 
 const SIZES: BoardSize[] = [5, 7, 9]
 
@@ -20,7 +20,7 @@ interface Form {
 }
 
 export default function GameSetup() {
-  const { profiles: listed, ready, refresh } = useCurrentProfile()
+  const { profiles: listed, ready, refresh } = useProfiles()
   // Profiles made on this screen, kept here too so a failed list reload cannot hide a new player.
   const [made, setMade] = useState<Profile[]>([])
   const profiles = [...listed, ...made.filter(m => !listed.some(p => p.id === m.id))]

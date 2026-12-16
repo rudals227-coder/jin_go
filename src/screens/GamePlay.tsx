@@ -7,7 +7,7 @@ import { playSound } from '../lib/sound'
 import type { CurrentGame, GameSetup, Profile } from '../lib/storage/db'
 import { clearCurrentGame, getAppSettings, headToHead, loadResumableGame, saveCurrentGame } from '../lib/storage/repo'
 import { useGameSession } from '../game/useGameSession'
-import { useCurrentProfile } from '../state/ProfileContext'
+import { useProfiles } from '../state/ProfileContext'
 
 interface Loaded { game: CurrentGame; record: { aWins: number; bWins: number }; sound: boolean; doubleTap: boolean }
 
@@ -55,7 +55,7 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
     await session.whenSaved()
     go()
   }
-  const { profiles } = useCurrentProfile()
+  const { profiles } = useProfiles()
   const { state, winner } = session
   const [illegal, setIllegal] = useState<{ point: Point; text: string } | null>(null)
   const [libertyOf, setLibertyOf] = useState<Point | null>(null)

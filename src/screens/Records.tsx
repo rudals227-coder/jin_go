@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom'
 import { RankList } from '../components/RankList'
 import { rankProfiles } from '../lib/records'
 import { familyRecords, type FamilyRecords, type Tally } from '../lib/storage/repo'
-import { useCurrentProfile } from '../state/ProfileContext'
+import { useProfiles } from '../state/ProfileContext'
 
 const NONE: Tally = { wins: 0, losses: 0 }
 
 export default function Records() {
-  const { profiles, ready } = useCurrentProfile()
+  const { profiles, ready } = useProfiles()
   const [rec, setRec] = useState<FamilyRecords | null>(null)
   useEffect(() => { void familyRecords().then(setRec) }, [])
   if (!ready || !rec) return null
