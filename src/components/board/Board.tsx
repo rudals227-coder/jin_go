@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { Cell, Color, Point } from '@engine'
 import { boardGeometry, pointFromPixel } from './geometry'
 import {
@@ -28,9 +28,13 @@ export function Board(props: BoardProps) {
   const [width, setWidth] = useState(520)
   const [inter, setInter] = useState<InteractionState>(initialInteraction)
 
-  useEffect(() => {
+  // Measure before the first paint; a later ResizeObserver report would let an early tap land on a
+  // board drawn at the wrong size.
+  useLayoutEffect(() => {
     const el = wrapRef.current
     if (!el) return
+    const now = el.getBoundingClientRect().width
+    if (now) setWidth(now)
     const ro = new ResizeObserver((entries) => {
       const w = entries[0]?.contentRect.width
       if (w) setWidth(w)

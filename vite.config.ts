@@ -13,7 +13,7 @@ export default defineConfig({
       injectRegister: 'auto',
       includeAssets: ['favicon.svg', 'icons/icon-180.png'],
       manifest: {
-        name: '바둑 연습',
+        name: '바둑',
         short_name: '바둑',
         lang: 'ko',
         display: 'standalone',

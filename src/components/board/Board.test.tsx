@@ -36,6 +36,16 @@ const tap = (svg: Element, x: number, y: number) => {
 }
 
 describe('Board', () => {
+  it('draws at the container width on the very first render', () => {
+    // Real ResizeObserver reports later than the first paint, so the board must not wait for it.
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} unobserve() {} })
+    vi.mocked(Element.prototype.getBoundingClientRect).mockReturnValue(
+      { left: 0, top: 0, width: 390, height: 390, right: 390, bottom: 390, x: 0, y: 0, toJSON() {} } as DOMRect,
+    )
+    const { svg } = setup()
+    expect(svg.getAttribute('width')).toBe('390')
+  })
+
   it('calls onPlay for an empty point and onStoneTap for a stone', () => {
     const { props, svg } = setup()
     tap(svg, 260, 260)
