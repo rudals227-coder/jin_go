@@ -5,4 +5,3 @@ export * from './board';
 export * from './rules';
 export * from './scoring';
 export * from './capture';
-export * from './puzzle';

@@ -1,5 +1,7 @@
 # 연습 1~2단계 Implementation Plan
 
+> **2026-12-16 변경:** 연습(문제 풀이) 기능은 삭제됨. 앱은 대국에 집중함. 이 문서의 연습 관련 내용은 기록으로만 남김.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** 홈의 '연습'을 살려 1단계(단수) 15문제·2단계(연결과 끊기) 12문제를 풀고, 프로필별 진행·판 표시 설정·어른용 문제 확인 화면을 갖춘다. 첫 작업으로 손상된 '이어 두기'를 고친다.

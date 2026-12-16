@@ -18,6 +18,8 @@ export interface GameRecord {
   id?: number; setup: GameSetup; moves: string[]; winner: Color;
   reason: 'capture' | 'resign'; playedAt: number;
 }
+// The practice feature was removed. profileSettings, progress and attempts stay in the schema so
+// existing databases open without a migration; only deleteProfile still touches them (cleanup).
 /** One row per profile and puzzle, made at the first wrong move, hint or solve. */
 export interface Progress {
   profileId: string; puzzleId: string; solved: boolean;

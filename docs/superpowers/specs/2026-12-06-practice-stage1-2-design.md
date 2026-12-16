@@ -1,5 +1,7 @@
 # 연습 1~2단계 설계 (계획 2)
 
+> **2026-12-16 변경:** 연습(문제 풀이) 기능은 삭제됨. 앱은 대국에 집중함. 이 문서의 연습 관련 내용은 기록으로만 남김.
+
 2026-12-06 · 상위 설계: `docs/superpowers/specs/2026-12-06-baduk-learning-game-design.md` (4·5·7·9장). 화면 목업: `.superpowers/brainstorm/17025-1796555626/content/practice.html` (사용자 확인).
 
 ## 1. 의도
