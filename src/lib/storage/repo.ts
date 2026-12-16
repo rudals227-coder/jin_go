@@ -118,17 +118,42 @@ export async function addGameRecord(r: Omit<GameRecord, 'id'>): Promise<void> {
   await db.games.add(r);
 }
 
+export interface Tally { wins: number; losses: number }
+/** totals[id] is a person's overall record; vs[a][b] is a's record against b. */
+export interface FamilyRecords { totals: Record<string, Tally>; vs: Record<string, Record<string, Tally>> }
+
+/** Resignations and games against yourself do not count; handicap games and every board size do. */
+function counted(g: GameRecord): boolean {
+  return g.reason !== 'resign' && g.setup.blackProfileId !== g.setup.whiteProfileId;
+}
+const winnerAndLoser = (g: GameRecord) => {
+  const { blackProfileId: b, whiteProfileId: w } = g.setup;
+  return g.winner === 1 ? [b, w] : [w, b];
+};
+
 export async function headToHead(a: string, b: string): Promise<{ aWins: number; bWins: number }> {
   let aWins = 0;
   let bWins = 0;
-  if (a === b) return { aWins, bWins };
-  const all = await db.games.toArray();
-  for (const g of all) {
-    const { blackProfileId: bl, whiteProfileId: wh } = g.setup;
-    if (!((bl === a && wh === b) || (bl === b && wh === a))) continue;
-    const winnerId = g.winner === 1 ? bl : wh;
-    if (winnerId === a) aWins++;
-    else bWins++;
+  for (const g of await db.games.toArray()) {
+    if (!counted(g)) continue;
+    const [win, lose] = winnerAndLoser(g);
+    if (win === a && lose === b) aWins++;
+    else if (win === b && lose === a) bWins++;
   }
   return { aWins, bWins };
+}
+
+export async function familyRecords(): Promise<FamilyRecords> {
+  const totals: Record<string, Tally> = {};
+  const vs: Record<string, Record<string, Tally>> = {};
+  const tally = (m: Record<string, Tally>, id: string) => (m[id] ??= { wins: 0, losses: 0 });
+  for (const g of await db.games.toArray()) {
+    if (!counted(g)) continue;
+    const [win, lose] = winnerAndLoser(g);
+    tally(totals, win).wins++;
+    tally(totals, lose).losses++;
+    tally((vs[win] ??= {}), lose).wins++;
+    tally((vs[lose] ??= {}), win).losses++;
+  }
+  return { totals, vs };
 }

@@ -1,6 +1,6 @@
 import { db, type GameSetup } from './db';
 import {
-  addGameRecord, clearCurrentGame, createProfile, deleteProfile, getAppSettings, headToHead,
+  addGameRecord, clearCurrentGame, createProfile, deleteProfile, familyRecords, getAppSettings, headToHead,
   listProfiles, loadCurrentGame, loadResumableGame, renameProfile,
   saveCurrentGame, setProfileAvatar, updateAppSettings,
 } from './repo';
@@ -118,4 +118,35 @@ it('keeps a readable saved game', async () => {
   expect(await loadResumableGame()).toMatchObject({ dropped: false });
   await clearCurrentGame();
   expect(await loadResumableGame()).toEqual({ game: null, dropped: false });
+});
+
+describe('family records', () => {
+  const rec = (blk: string, wht: string, winner: 1 | 2, reason: 'capture' | 'resign' = 'capture', targets = { 1: 1, 2: 1 }) =>
+    addGameRecord({ setup: { ...mk(blk, wht), targets }, moves: [], winner, reason, playedAt: 1 });
+
+  it('head-to-head skips resignations and self-play', async () => {
+    await rec('a', 'b', 1);
+    await rec('a', 'b', 2, 'resign');
+    await rec('a', 'a', 1);
+    expect(await headToHead('a', 'b')).toEqual({ aWins: 1, bWins: 0 });
+  });
+
+  it('familyRecords counts wins and losses per person and per pair', async () => {
+    await rec('a', 'b', 1);           // a beats b
+    await rec('b', 'a', 1);           // b beats a
+    await rec('c', 'a', 2);           // a beats c as white
+    await rec('a', 'c', 2, 'resign'); // ignored
+    await rec('b', 'b', 1);           // ignored
+    const r = await familyRecords();
+    expect(r.totals).toEqual({ a: { wins: 2, losses: 1 }, b: { wins: 1, losses: 1 }, c: { wins: 0, losses: 1 } });
+    expect(r.vs.a.b).toEqual({ wins: 1, losses: 1 });
+    expect(r.vs.b.a).toEqual({ wins: 1, losses: 1 });
+    expect(r.vs.a.c).toEqual({ wins: 1, losses: 0 });
+    expect(r.vs.c.a).toEqual({ wins: 0, losses: 1 });
+  });
+
+  it('familyRecords counts handicap games', async () => {
+    await rec('a', 'b', 1, 'capture', { 1: 1, 2: 8 });
+    expect((await familyRecords()).totals.a).toEqual({ wins: 1, losses: 0 });
+  });
 });

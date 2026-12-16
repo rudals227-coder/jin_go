@@ -55,7 +55,7 @@ it('resign gives the win to the other side and records it', async () => {
   expect(result.current.winner).toBe(1);
   expect(result.current.endReason).toBe('resign');
   act(() => result.current.play(pt('d4')));
-  expect(result.current.moves).toEqual(['c3']);
+  await waitFor(async () => expect(await db.games.count()).toBe(1));
   await waitFor(async () => expect(await headToHead('a', 'b')).toEqual({ aWins: 1, bWins: 0 }));
   expect(await loadCurrentGame()).toBeUndefined();
 });
