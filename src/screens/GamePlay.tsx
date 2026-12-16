@@ -102,7 +102,7 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
         <span className={`stone-icon ${c === 1 ? 'b' : 'w'}`} aria-hidden />
         <span className="player-face" aria-hidden>{p?.avatar}</span>
         <span className="player-name">{playerName(c)}{active ? <small>둘 차례</small> : null}</span>
-        <span className="cap-dots" aria-label={`따낸 돌 ${state.captures[c]} / ${setup.targets[c]}`}>
+        <span className="cap-dots" role="img" aria-label={`따낸 돌 ${state.captures[c]} / ${setup.targets[c]}`}>
           {setup.targets[c] > 5 ? (
             <span data-testid="cap-count" className="cap-count" aria-hidden>{state.captures[c]} / {setup.targets[c]}</span>
           ) : Array.from({ length: setup.targets[c] }, (_, i) => (
@@ -123,7 +123,7 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
   const reason = winner && `돌 ${state.captures[winner]}개를 따냈어요`
 
   const resultCard = (top: boolean) => wins ? (
-    <div className={`result${top ? ' flipped' : ''}`} data-testid="result-card">
+    <div className={`result${top ? ' flipped' : ''}`} data-testid="result-card" aria-hidden={top || undefined}>
       <div className="result-face" aria-hidden>{(winner === 1 ? black : white)?.avatar}</div>
       <h2>{playerName(winner!)} 승리!</h2>
       <p className="why">{reason}</p>

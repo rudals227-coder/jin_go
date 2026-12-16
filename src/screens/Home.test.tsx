@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { db, type GameSetup } from '../lib/storage/db'
@@ -96,7 +96,7 @@ it('shows the family ranking and opens records', async () => {
   const { kid, dad } = await family()
   for (let i = 0; i < 2; i++) await addGameRecord({ setup: setupOf(dad.id, kid.id), moves: [], winner: 1, reason: 'capture', playedAt: i })
   renderHome()
-  const card = await screen.findByRole('button', { name: /우리 집 순위/ })
+  const card = await screen.findByRole('link', { name: /우리 집 순위/ })
   expect(card.textContent).toContain('🏆 우리 집 순위')
   expect(card.textContent).toMatch(/1.*🐻.*아빠.*2승 0패/)
   expect(card.textContent).toMatch(/2.*🐯.*아이.*0승 2패/)
@@ -118,4 +118,12 @@ it('hides the ranking when only deleted players have games', async () => {
   renderHome()
   await screen.findByRole('button', { name: '대국하기' })
   expect(screen.queryByText(/우리 집 순위/)).toBeNull()
+})
+
+it('the ranking is a link whose list screen readers can read', async () => {
+  const { kid, dad } = await family()
+  await addGameRecord({ setup: setupOf(dad.id, kid.id), moves: [], winner: 1, reason: 'capture', playedAt: 1 })
+  renderHome()
+  const link = await screen.findByRole('link', { name: /우리 집 순위/ })
+  expect(within(link).getByRole('list').textContent).toContain('1승 0패')
 })

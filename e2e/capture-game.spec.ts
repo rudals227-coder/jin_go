@@ -44,7 +44,7 @@ test('two profiles play a 5x5 capture game to the end and see the result', async
   await expect(page.getByText('돌 1개를 따냈어요')).toHaveCount(2)
   await expect(page.getByTestId('scoreboard')).toContainText('아이 1 : 0 아빠')
   await page.getByRole('button', { name: '홈으로' }).click()
-  const ranking = page.getByRole('button', { name: /우리 집 순위/ })
+  const ranking = page.getByRole('link', { name: /우리 집 순위/ })
   await expect(ranking).toContainText('아이')
   await expect(ranking).toContainText('1승 0패')
   await ranking.click()
@@ -134,7 +134,7 @@ test('on a phone the main button stays on screen with five players, a ranking an
   await playMoves(page, ['c3'])
   await page.getByRole('link', { name: '홈' }).click()
   await expect(page.getByRole('button', { name: /이어 두기/ })).toBeVisible()
-  await expect(page.getByRole('button', { name: /우리 집 순위/ })).toBeVisible()
+  await expect(page.getByRole('link', { name: /우리 집 순위/ })).toBeVisible()
   const box = (await page.getByRole('button', { name: '대국하기' }).boundingBox())!
   expect(box.y + box.height).toBeLessThanOrEqual(600)
 })

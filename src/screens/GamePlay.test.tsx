@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { parsePoint } from '@engine'
 import { boardGeometry } from '../components/board/geometry'
 import { db, type GameSetup } from '../lib/storage/db'
-import { createProfile, loadCurrentGame, saveCurrentGame, updateAppSettings } from '../lib/storage/repo'
+import { addGameRecord, createProfile, loadCurrentGame, saveCurrentGame, updateAppSettings } from '../lib/storage/repo'
 import { ProfileProvider } from '../state/ProfileContext'
 import GamePlay from './GamePlay'
 
@@ -191,4 +191,31 @@ it('shows a result card for each player', async () => {
   for (const c of cards) expect(within(c).getByText('아이 승리!')).toBeTruthy()
   expect(within(cards[0]).queryByRole('button')).toBeNull()
   expect(within(cards[1]).getByRole('button', { name: '한 판 더' })).toBeTruthy()
+})
+
+it('screen readers hear the result once and can read the captured stones', async () => {
+  await start()
+  expect(within(screen.getByTestId('player-black')).getByRole('img', { name: '따낸 돌 0 / 1' })).toBeTruthy()
+  tap('a2'); tap('a1'); tap('b1')
+  await screen.findAllByTestId('result-card')
+  expect(screen.getAllByRole('heading', { name: '아이 승리!' })).toHaveLength(1)
+})
+
+it('an old resignation between the same pair is not in the result score', async () => {
+  const kid = await createProfile('아이', '🐯')
+  const dad = await createProfile('아빠', '🐻')
+  const setup: GameSetup = { kind: 'capture', size: 5, blackProfileId: kid.id, whiteProfileId: dad.id,
+    targets: { 1: 1, 2: 1 }, allowUndo: false, display: { atari: true, liberties: false, lastMove: true } }
+  await addGameRecord({ setup, moves: [], winner: 2, reason: 'resign', playedAt: 1 })
+  await saveCurrentGame(setup, [])
+  render(
+    <ProfileProvider>
+      <MemoryRouter initialEntries={['/game/play']}>
+        <Routes><Route path="/game/play" element={<GamePlay />} /></Routes>
+      </MemoryRouter>
+    </ProfileProvider>,
+  )
+  await screen.findByTestId('board')
+  tap('a2'); tap('a1'); tap('b1')
+  expect((await screen.findByTestId('scoreboard')).textContent).toContain('아이 1 : 0 아빠')
 })

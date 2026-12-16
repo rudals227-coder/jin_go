@@ -59,10 +59,10 @@ export default function Home() {
       </div>
       <p className="hero-title">바둑 두자!</p>
       {ranked.some(r => r.tally.wins > 0) ? (
-        <button type="button" className="rank-card" aria-label="우리 집 순위 보기" onClick={() => navigate('/records')}>
+        <Link to="/records" className="rank-card">
           <span className="rank-title">🏆 우리 집 순위 <span aria-hidden>›</span></span>
           <RankList rows={ranked} />
-        </button>
+        </Link>
       ) : null}
       <nav className="menu">
         {game ? (
