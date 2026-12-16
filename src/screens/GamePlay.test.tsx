@@ -94,6 +94,17 @@ it('shows captures against the target', async () => {
   expect(dots('player-white').filter(d => d.dataset.filled === 'true')).toHaveLength(0)
 })
 
+it('shows a number instead of dots for big targets', async () => {
+  await start({ targets: { 1: 1, 2: 8 } })
+  const white = within(screen.getByTestId('player-white'))
+  const black = within(screen.getByTestId('player-black'))
+  expect(white.getByTestId('cap-count').textContent).toBe('0 / 8')
+  expect(white.queryAllByTestId('cap-dot')).toHaveLength(0)
+  expect(black.getAllByTestId('cap-dot')).toHaveLength(1)
+  expect(white.getByLabelText('따낸 돌 0 / 8')).toBeTruthy()
+  expect(black.getByLabelText('따낸 돌 0 / 1')).toBeTruthy()
+})
+
 it('resign asks for confirmation and the resigning side loses', async () => {
   const user = userEvent.setup()
   const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)

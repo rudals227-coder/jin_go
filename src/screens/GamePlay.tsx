@@ -109,7 +109,9 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
         <span className="player-face" aria-hidden>{p?.avatar}</span>
         <span className="player-name">{playerName(c)}{active ? <small>둘 차례</small> : null}</span>
         <span className="cap-dots" aria-label={`따낸 돌 ${state.captures[c]} / ${setup.targets[c]}`}>
-          {Array.from({ length: setup.targets[c] }, (_, i) => (
+          {setup.targets[c] > 5 ? (
+            <span data-testid="cap-count" className="cap-count" aria-hidden>{state.captures[c]} / {setup.targets[c]}</span>
+          ) : Array.from({ length: setup.targets[c] }, (_, i) => (
             <span key={i} data-testid="cap-dot" data-filled={i < state.captures[c] ? 'true' : 'false'}
               className={`cap-dot ${c === 1 ? 'by-b' : 'by-w'}`} />
           ))}

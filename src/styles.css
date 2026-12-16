@@ -59,6 +59,7 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .player-name small { font-size: 0.8rem; font-weight: 600; color: var(--accent); }
 .cap-dots { display: flex; gap: 5px; }
 .cap-dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #d6d3d1; box-sizing: border-box; }
+.cap-count { font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .game .board-wrap { max-width: none; }
 /* filled with the colour of the stones that were captured: black captures white stones and vice versa */
 .cap-dot.by-b[data-filled="true"] { background: #fff; border: 3px solid #111; }
