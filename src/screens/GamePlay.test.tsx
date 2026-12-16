@@ -219,3 +219,12 @@ it('an old resignation between the same pair is not in the result score', async 
   tap('a2'); tap('a1'); tap('b1')
   expect((await screen.findByTestId('scoreboard')).textContent).toContain('아이 1 : 0 아빠')
 })
+
+it('tells the players when a move could not be saved', async () => {
+  await start()
+  vi.spyOn(db.currentGame, 'put').mockRejectedValue(new Error('quota'))
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  tap('c3')
+  expect((await screen.findByRole('alert')).textContent).toBe('저장하지 못했어요. 앱을 닫으면 이 판이 사라질 수 있어요')
+  vi.restoreAllMocks()
+})

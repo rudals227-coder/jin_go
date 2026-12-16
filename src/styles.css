@@ -65,6 +65,7 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .cap-dot.by-b[data-filled="true"] { background: #fff; border: 3px solid #111; }
 .cap-dot.by-w[data-filled="true"] { background: #111; border: 3px solid #111; }
 .board-area { position: relative; }
+.save-failed { margin-bottom: 8px; }
 .illegal-msg { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 2; margin: 0; white-space: nowrap;
   background: #fff; color: #b91c1c; font-weight: 700; border-radius: 999px; padding: 6px 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15); pointer-events: none; }
 .overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 12px; padding: 16px; z-index: 10; overflow-y: auto; }

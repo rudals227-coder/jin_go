@@ -181,3 +181,12 @@ it('has no undo option', async () => {
   await screen.findByRole('button', { name: '시작' })
   expect(screen.queryByRole('button', { name: /무르기/ })).toBeNull()
 })
+
+it('still opens with defaults when the saved settings cannot be read', async () => {
+  await twoProfiles()
+  vi.spyOn(db.appSettings, 'get').mockRejectedValue(new Error('blocked'))
+  renderSetup()
+  expect(await screen.findByRole('button', { name: '5줄' })).toBeTruthy()
+  expect(screen.getByRole('button', { name: '아이' }).getAttribute('aria-pressed')).toBe('false')
+  vi.restoreAllMocks()
+})

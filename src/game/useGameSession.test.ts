@@ -71,3 +71,16 @@ it('whenSaved resolves only after the end-of-game writes', async () => {
   expect(await loadCurrentGame()).toBeUndefined()
   expect(await headToHead('a', 'b')).toEqual({ aWins: 1, bWins: 0 })
 })
+
+it('reports a failed save', async () => {
+  const put = vi.spyOn(db.currentGame, 'put').mockRejectedValue(new Error('quota'));
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  const { result } = renderHook(() => useGameSession(setup));
+  expect(result.current.saveFailed).toBe(false);
+  act(() => result.current.play(pt('c3')));
+  await waitFor(() => expect(result.current.saveFailed).toBe(true));
+  put.mockRestore();
+  act(() => result.current.play(pt('c2')));
+  await waitFor(() => expect(result.current.saveFailed).toBe(false));
+  vi.restoreAllMocks();
+});

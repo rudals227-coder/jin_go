@@ -13,6 +13,7 @@ export interface GameSession {
   lastCaptured: Point[];                      // 직전 수로 따낸 돌(효과음·연출용)
   atariGroups: Point[][];                     // setup.display.atari가 켜졌을 때만 채움
   play(p: Point): void;
+  saveFailed: boolean;                        // 마지막 저장이 실패했으면 true, 다음 저장이 성공하면 false
   whenSaved(): Promise<void>;                 // 대기 중인 저장이 모두 끝나면 resolve
 }
 
@@ -34,13 +35,17 @@ export function useGameSession(setup: GameSetup, initialMoves: string[] = []): G
   setupRef.current = setup;
   // Writes run in order, so a save queued before the game ended cannot land after the clear.
   const writes = useRef<Promise<unknown>>(Promise.resolve());
+  const [saveFailed, setSaveFailed] = useState(false);
 
   const commit = (next: SessionData) => {
     dataRef.current = next;
     setData(next);
   };
   const enqueue = (op: () => Promise<unknown>) => {
-    writes.current = writes.current.then(op).catch(err => console.error('game save failed', err));
+    writes.current = writes.current.then(op).then(
+      () => setSaveFailed(false),
+      err => { console.error('game save failed', err); setSaveFailed(true); },
+    );
   };
   const finish = (moves: string[], winner: Color) => {
     const s = setupRef.current;
@@ -83,5 +88,5 @@ export function useGameSession(setup: GameSetup, initialMoves: string[] = []): G
 
   const whenSaved = useCallback(() => writes.current.then(() => undefined), []);
 
-  return { state, ...data, atariGroups, play, whenSaved };
+  return { state, ...data, atariGroups, play, saveFailed, whenSaved };
 }

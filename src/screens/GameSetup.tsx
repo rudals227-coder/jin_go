@@ -29,8 +29,9 @@ export default function GameSetup() {
 
   useEffect(() => {
     if (!ready || form) return
-    void getAppSettings().then(s => {
-      const last = s.lastGameSetup
+    // If the saved settings cannot be read, open with the defaults rather than a blank screen.
+    void getAppSettings().catch(() => null).then(s => {
+      const last = s?.lastGameSetup ?? null
       const { size, picks } = initialPicks(last, profiles.map(p => p.id))
       setForm({
         size, picks, handicap: isHandicap(size, picks.targets),

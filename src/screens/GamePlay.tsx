@@ -150,6 +150,7 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
       </header>
       {panel(2)}
       <div className="board-area">
+        {session.saveFailed ? <p className="notice save-failed" role="alert">저장하지 못했어요. 앱을 닫으면 이 판이 사라질 수 있어요</p> : null}
         {illegal ? <p className={`illegal-msg${state.toPlay === 2 ? ' flipped' : ''}`} role="status">{illegal.text}</p> : null}
         <Board size={setup.size} board={state.board} toPlay={state.toPlay} lastMove={lastMove}
           atariGroups={session.atariGroups} libertyPoints={libertyPoints} illegalAt={illegal?.point ?? null}
