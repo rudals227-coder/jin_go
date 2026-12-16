@@ -16,7 +16,7 @@ const SIZES: BoardSize[] = [5, 7, 9]
 
 interface Form {
   size: BoardSize; picks: Picks; handicap: boolean
-  allowUndo: boolean; display: Setup['display']
+  display: Setup['display']
 }
 
 export default function GameSetup() {
@@ -34,7 +34,6 @@ export default function GameSetup() {
       const { size, picks } = initialPicks(last, profiles.map(p => p.id))
       setForm({
         size, picks, handicap: isHandicap(size, picks.targets),
-        allowUndo: last?.allowUndo ?? true,
         display: last ? { ...last.display } : { atari: true, liberties: false, lastMove: true },
       })
     })
@@ -59,7 +58,7 @@ export default function GameSetup() {
     setStarting(true)
     const setup: Setup = {
       kind: 'capture', size, blackProfileId: black.id, whiteProfileId: white.id,
-      targets: { ...picks.targets }, allowUndo: form.allowUndo, display: form.display,
+      targets: { ...picks.targets }, allowUndo: false, display: form.display,
     }
     await updateAppSettings({ lastGameSetup: setup })
     await clearCurrentGame()
@@ -142,7 +141,6 @@ export default function GameSetup() {
       <section>
         <h2>옵션</h2>
         <div className="pills">
-          <Pill on={form.allowUndo} onToggle={() => set({ allowUndo: !form.allowUndo })}>↩ 무르기</Pill>
           <Pill on={form.display.atari} onToggle={() => flip('atari')}>⚠ 단수 경고</Pill>
           <Pill on={form.display.liberties} onToggle={() => flip('liberties')}>• 활로 표시</Pill>
           <Pill on={form.display.lastMove} onToggle={() => flip('lastMove')}>◎ 마지막 수</Pill>

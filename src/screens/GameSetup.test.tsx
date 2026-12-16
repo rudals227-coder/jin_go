@@ -56,7 +56,7 @@ it('starts only after two players are picked', async () => {
   await pickBoth(user)
   expect(screen.queryByText('2명을 골라 주세요')).toBeNull()
   const cur = await startAndLoad(user)
-  expect(cur.setup).toMatchObject({ size: 5, blackProfileId: a.id, whiteProfileId: b.id, targets: { 1: 1, 2: 1 } })
+  expect(cur.setup).toMatchObject({ size: 5, blackProfileId: a.id, whiteProfileId: b.id, targets: { 1: 1, 2: 1 }, allowUndo: false })
   expect(cur.moves).toEqual([])
   expect((await getAppSettings()).lastGameSetup?.blackProfileId).toBe(a.id)
 })
@@ -127,7 +127,6 @@ it('defaults to the last game setup', async () => {
   expect(screen.getByRole('button', { name: '7줄' }).getAttribute('aria-pressed')).toBe('true')
   expect(screen.getByRole('button', { name: /핸디캡/ }).getAttribute('aria-pressed')).toBe('true')
   expect(stepper('백').getByText('5')).toBeTruthy()
-  expect(screen.getByRole('button', { name: /무르기/ }).getAttribute('aria-pressed')).toBe('false')
 })
 
 it('opens with nobody picked when a last player was deleted', async () => {
@@ -174,4 +173,11 @@ it('a double tap on 시작 starts the game once', async () => {
   await screen.findByText('PLAY')
   await user.click(screen.getByRole('button', { name: 'BACK' }))
   expect(await screen.findByRole('heading', { name: '대국 준비' })).toBeTruthy()
+})
+
+it('has no undo option', async () => {
+  await twoProfiles()
+  renderSetup()
+  await screen.findByRole('button', { name: '시작' })
+  expect(screen.queryByRole('button', { name: /무르기/ })).toBeNull()
 })
