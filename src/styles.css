@@ -95,13 +95,23 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 /* ---- tap-only pickers ---- */
 .screen h2 { display: flex; align-items: center; gap: 8px; }
 .top .back { font-size: 1rem; text-decoration: none; min-width: 48px; padding: 0 6px; }
-.face-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 8px; }
-.face-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+.player-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.player-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-height: 84px; padding: 6px 2px; border: 2px solid var(--line); border-radius: 18px; background: #fff; }
-.face-btn .face { font-size: 2.2rem; line-height: 1.1; }
-.face-btn .face-name { font-size: 0.95rem; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.face-btn[aria-checked="true"] { border-color: var(--accent); background: #fff7ed; box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.18); }
-.swap { display: block; margin: 10px auto; min-height: 48px; border-style: dashed; border-radius: 999px; font-size: 0.95rem; color: #57534e; }
+.player-btn .face { font-size: 2.2rem; line-height: 1.1; }
+.player-btn .face-name { font-size: 0.95rem; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.player-btn.seat-b { border-color: #111; box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.15); }
+.player-btn.seat-w { border-color: #9ca3af; box-shadow: 0 0 0 3px rgba(156, 163, 175, 0.35); }
+.player-btn.add { border-style: dashed; color: #78716c; }
+.player-btn.add .face { color: #a8a29e; }
+.seat-badge { position: absolute; top: -9px; right: -6px; padding: 2px 8px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; }
+.seat-badge.b { background: #111; color: #fff; }
+.seat-badge.w { background: #fff; color: #111; border: 1.5px solid #111; }
+.versus { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px;
+  padding: 6px 10px; border-radius: 16px; background: #fff; font-weight: 700; }
+.versus > span { display: inline-flex; align-items: center; gap: 4px; }
+.versus .vs { color: #78716c; font-weight: 500; }
+.swap { min-height: 48px; border-style: dashed; border-radius: 999px; font-size: 0.95rem; color: #57534e; }
 .board-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .board-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 96px; padding: 10px 4px;
   border: 2px solid var(--line); border-radius: 18px; background: #fff; font-weight: 600; }
@@ -111,16 +121,15 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .mini-grid.g5 { background-size: 11px 11px; }
 .mini-grid.g7 { background-size: 7.33px 7.33px; }
 .mini-grid.g9 { background-size: 5.5px 5.5px; }
-.more { align-self: center; border: none; background: transparent; color: #57534e; font-size: 1rem; }
-.more-panel { background: #fff; border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-.target-row { display: flex; align-items: center; gap: 10px; }
-.dot-row { display: flex; gap: 8px; }
-.dot { width: 48px; height: 48px; min-height: 48px; padding: 0; border-radius: 50%; border: 2px solid #cfc8b8; background: #fff; font-weight: 700; color: #a8a29e; }
-.dot.filled { background: #1f2328; border-color: #1f2328; color: #fff; }
-.dot[aria-checked="true"] { box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.35); }
 .pills { display: flex; flex-wrap: wrap; gap: 8px; }
 .pill { border-radius: 999px; border: 2px solid var(--line); background: #fff; font-size: 0.95rem; }
 .pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.handicap { margin-top: 10px; background: #fff; border-radius: 18px; padding: 8px 14px; display: flex; flex-direction: column; gap: 6px; }
+.hc-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.hc-label { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.stepper { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.stepper button { width: 48px; padding: 0; font-size: 1.4rem; font-weight: 800; color: var(--accent); border: 2px solid var(--accent); }
+.stepper .n { min-width: 2ch; text-align: center; font-size: 1.3rem; font-weight: 800; }
 .setup .start { margin-top: auto; }
 
 /* ---- profile picker ---- */
