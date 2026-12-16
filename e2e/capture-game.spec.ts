@@ -138,3 +138,26 @@ test('on a phone the main button stays on screen with five players, a ranking an
   const box = (await page.getByRole('button', { name: '대국하기' }).boundingBox())!
   expect(box.y + box.height).toBeLessThanOrEqual(600)
 })
+
+// The two result cards are taller than a Split View pane; the overlay must scroll, not clip the top card.
+test('on a short screen (Split View) the top result card can be read in full', async ({ page }) => {
+  await startGame(page)
+  await page.setViewportSize({ width: 500, height: 480 })
+  await playMoves(page, ['a2', 'a1'])
+  await tap(page, 'b1')
+  const top = page.getByTestId('result-card').first()
+  await expect(top).toBeAttached()
+  await page.getByRole('dialog').evaluate(el => { el.scrollTop = 0 })
+  expect((await top.boundingBox())!.y).toBeGreaterThanOrEqual(0)
+})
+
+for (const [name, path] of [['home', '/#/home'], ['game', null]] as const) {
+  test(`iPad landscape ${name} screen has no vertical scroll`, async ({ page }) => {
+    if (path) await page.goto(path)
+    else await startGame(page)
+    await page.setViewportSize({ width: 1080, height: 810 })
+    await page.waitForTimeout(200)
+    const [sh, ih] = await page.evaluate(() => [document.documentElement.scrollHeight, innerHeight])
+    expect(sh).toBeLessThanOrEqual(ih)
+  })
+}
