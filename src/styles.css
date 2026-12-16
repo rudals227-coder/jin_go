@@ -168,7 +168,7 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .mbtn.main small { color: #fde7cf; }
 .mbtn.resume { background: #fff7ed; border-color: #f5d08a; }
 .app-name { font-size: 1.4rem; font-weight: 800; }
-.home .hero { flex: 1; display: flex; align-items: flex-end; justify-content: center; min-height: 160px; }
+.home .hero { margin-top: auto; display: flex; justify-content: center; }
 .hero-board { position: relative; width: 160px; height: 160px; border-radius: 8px; background-color: #dcb35c;
   background-image: linear-gradient(#4a3412 1px, transparent 1px), linear-gradient(90deg, #4a3412 1px, transparent 1px);
   background-size: 40px 40px; background-position: 20px 20px; box-shadow: 0 4px 14px rgba(74, 52, 18, 0.25); }

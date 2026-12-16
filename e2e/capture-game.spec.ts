@@ -9,18 +9,22 @@ async function tap(page: Page, label: string, size = 5) {
   await page.mouse.click(box.x + offset + x * cell, box.y + offset + y * cell)
 }
 
-async function addProfile(page: Page, name: string) {
-  await page.getByRole('button', { name: /추가/ }).click()
+async function addProfile(page: Page, name: string, seat: '흑' | '백') {
+  await page.getByRole('button', { name: /새 프로필/ }).click()
   await page.getByLabel('이름', { exact: true }).fill(name)
   await page.getByRole('button', { name: '저장' }).click()
-  await expect(page.getByRole('button', { name, exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: `${name} ${seat}`, exact: true })).toBeVisible()
+}
+
+async function openSetupWithTwo(page: Page) {
+  await page.goto('/')
+  await page.getByRole('button', { name: '대국하기' }).click()
+  await addProfile(page, '아이', '흑')
+  await addProfile(page, '아빠', '백')
 }
 
 async function startGame(page: Page) {
-  await page.goto('/')
-  for (const name of ['아이', '아빠']) await addProfile(page, name)
-  await page.getByRole('button', { name: '아이', exact: true }).click()
-  await page.getByRole('button', { name: /^대국/ }).click()
+  await openSetupWithTwo(page)
   await page.getByRole('button', { name: '시작' }).click()
   await expect(page.getByTestId('board')).toBeVisible()
 }
@@ -70,12 +74,10 @@ test('suicide shows the reason and does not change turn', async ({ page }) => {
 
 test('shows the install guide in the browser and hides it for good', async ({ page }) => {
   await page.goto('/')
-  await addProfile(page, '아이')
-  await page.getByRole('button', { name: '아이', exact: true }).click()
   await expect(page.getByText(/홈 화면에 추가/)).toBeVisible()
   await page.getByRole('button', { name: '다시 보지 않기' }).click()
   await page.reload()
-  await expect(page.getByRole('button', { name: /^대국/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: '대국하기' })).toBeVisible()
   await expect(page.getByText(/홈 화면에 추가/)).toHaveCount(0)
 })
 
@@ -91,12 +93,14 @@ test('settings during a game returns to the same board', async ({ page }) => {
 })
 
 test('game setup has no dropdowns and board tiles set the goal', async ({ page }) => {
-  await page.goto('/')
-  for (const name of ['아이', '아빠']) await addProfile(page, name)
-  await page.getByRole('button', { name: '아이', exact: true }).click()
-  await page.getByRole('button', { name: /^대국/ }).click()
+  await openSetupWithTwo(page)
   await expect(page.locator('select')).toHaveCount(0)
-  await page.getByRole('button', { name: '7줄 · 2개' }).click()
+  await page.getByRole('button', { name: '7줄' }).click()
   await page.getByRole('button', { name: '시작' }).click()
   await expect(page.getByText('7줄 · 2개 따내면 승리')).toBeVisible()
+})
+
+test('old start address opens home', async ({ page }) => {
+  await page.goto('/#/?edit=1')
+  await expect(page.getByRole('button', { name: '대국하기' })).toBeVisible()
 })
