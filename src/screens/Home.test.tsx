@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { db, type GameSetup } from '../lib/storage/db'
-import { createProfile, saveCurrentGame } from '../lib/storage/repo'
+import { addGameRecord, createProfile, saveCurrentGame } from '../lib/storage/repo'
 import { ProfileProvider } from '../state/ProfileContext'
 import Home from './Home'
 
@@ -17,6 +17,7 @@ const renderHome = () => render(
         <Route path="/settings" element={<p>SETTINGS</p>} />
         <Route path="/game/new" element={<p>NEW</p>} />
         <Route path="/game/play" element={<p>PLAY</p>} />
+        <Route path="/records" element={<p>RECORDS</p>} />
       </Routes>
     </MemoryRouter>
   </ProfileProvider>,
@@ -88,4 +89,25 @@ it('shows home with no profiles', async () => {
   expect(await screen.findByText('바둑 두자!')).toBeTruthy()
   await user.click(screen.getByRole('button', { name: '대국하기' }))
   await screen.findByText('NEW')
+})
+
+it('shows the family ranking and opens records', async () => {
+  const user = userEvent.setup()
+  const { kid, dad } = await family()
+  for (let i = 0; i < 2; i++) await addGameRecord({ setup: setupOf(dad.id, kid.id), moves: [], winner: 1, reason: 'capture', playedAt: i })
+  renderHome()
+  const card = await screen.findByRole('button', { name: /우리 집 순위/ })
+  expect(card.textContent).toContain('🏆 우리 집 순위')
+  expect(card.textContent).toMatch(/1.*🐻.*아빠.*2승 0패/)
+  expect(card.textContent).toMatch(/2.*🐯.*아이.*0승 2패/)
+  await user.click(card)
+  await screen.findByText('RECORDS')
+})
+
+it('hides the ranking with no counted games', async () => {
+  const { kid, dad } = await family()
+  await addGameRecord({ setup: setupOf(dad.id, kid.id), moves: [], winner: 1, reason: 'resign', playedAt: 1 })
+  renderHome()
+  await screen.findByRole('button', { name: '대국하기' })
+  expect(screen.queryByText(/우리 집 순위/)).toBeNull()
 })

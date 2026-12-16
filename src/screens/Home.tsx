@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import InstallGuide from '../components/InstallGuide'
+import { RankList } from '../components/RankList'
+import { rankProfiles } from '../lib/records'
 import type { CurrentGame } from '../lib/storage/db'
-import { loadResumableGame } from '../lib/storage/repo'
+import { familyRecords, loadResumableGame, type Tally } from '../lib/storage/repo'
 import { useCurrentProfile } from '../state/ProfileContext'
 
 export default function Home() {
@@ -10,6 +12,7 @@ export default function Home() {
   const navigate = useNavigate()
   const location = useLocation()
   const [game, setGame] = useState<CurrentGame | null>(null)
+  const [totals, setTotals] = useState<Record<string, Tally>>({})
   // Set when the saved game was unreadable — here or on the game screen, which sends us back with
   // { resumeFailed } in history state. The state is cleared so a reload does not repeat the notice.
   const [resumeFailed, setResumeFailed] = useState(
@@ -18,6 +21,7 @@ export default function Home() {
   useEffect(() => {
     if (resumeFailed) navigate('/home', { replace: true, state: null })
     void loadResumableGame().then(r => { setGame(r.game); if (r.dropped) setResumeFailed(true) })
+    void familyRecords().then(r => setTotals(r.totals))
     // Runs once on mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -52,6 +56,12 @@ export default function Home() {
         </span>
       </div>
       <p className="hero-title">바둑 두자!</p>
+      {Object.values(totals).some(t => t.wins > 0) ? (
+        <button type="button" className="rank-card" aria-label="우리 집 순위 보기" onClick={() => navigate('/records')}>
+          <span className="rank-title">🏆 우리 집 순위 <span aria-hidden>›</span></span>
+          <RankList rows={rankProfiles(profiles, totals)} />
+        </button>
+      ) : null}
       <nav className="menu">
         {game ? (
           <button className="mbtn resume" onClick={() => navigate('/game/play')}>

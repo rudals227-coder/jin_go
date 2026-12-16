@@ -183,6 +183,26 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .home .mbtn { min-height: 56px; font-size: 1.2rem; border-radius: 18px; }
 .home .mbtn.main { justify-content: center; }
 .home .mbtn .ic { font-size: 1.4rem; width: 1.6rem; }
+.rank-card { display: flex; flex-direction: column; gap: 4px; width: 100%; padding: 10px 16px; border-radius: 18px;
+  border: 2px solid var(--line); background: #fff; text-align: left; font-size: 1rem; }
+.rank-title { display: flex; justify-content: space-between; font-weight: 800; color: #57534e; font-size: 0.95rem; }
+.rank-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.rank-row { display: flex; align-items: center; gap: 8px; min-height: 34px; }
+.rank-n { width: 1.4em; font-weight: 800; color: var(--accent); }
+.rank-face { font-size: 1.4rem; }
+.rank-name { flex: 1; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank-tally { font-weight: 800; font-variant-numeric: tabular-nums; }
+.rank-tally small { font-weight: 500; color: #78716c; font-size: 0.9em; }
+.home .hero-board { width: min(160px, 22dvh); height: min(160px, 22dvh); }
+
+/* ---- family records ---- */
+.rec-card { background: #fff; border-radius: 18px; padding: 12px 14px; border: 1px solid var(--line); }
+.vs-table { width: 100%; border-collapse: collapse; text-align: center; font-variant-numeric: tabular-nums; }
+.vs-table th { font-size: 1.6rem; font-weight: 400; padding: 4px; }
+.vs-table td { padding: 10px 4px; font-size: 1.15rem; font-weight: 700; border-top: 1px solid #f0ece4; }
+.vs-table td.self { color: #d6d3d1; }
+.vs-table .win { color: #15803d; }
+.vs-table .loss { color: #b91c1c; }
 
 /* ---- one-line notice (e.g. a saved game that could not be loaded) ---- */
 .notice { margin: 0; padding: 10px 14px; border-radius: 14px; background: #fff7ed; border: 1.5px solid #fdba74; color: #9a3412; font-size: 0.95rem; text-align: center; }
