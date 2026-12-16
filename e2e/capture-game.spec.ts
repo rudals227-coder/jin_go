@@ -110,3 +110,31 @@ test('old start address opens home', async ({ page }) => {
   await page.goto('/#/?edit=1')
   await expect(page.getByRole('button', { name: '대국하기' })).toBeVisible()
 })
+
+// 600px ≈ an iPhone home-screen app after notch and home-bar insets.
+test('on a phone the main button stays on screen with five players, a ranking and a game to resume', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 })
+  await page.goto('/')
+  await page.getByRole('button', { name: '다시 보지 않기' }).click()
+  await page.getByRole('button', { name: '대국하기' }).click()
+  await addProfile(page, '아이', '흑')
+  await addProfile(page, '아빠', '백')
+  for (const name of ['엄마', '누나', '형']) {
+    await page.getByRole('button', { name: /새 프로필/ }).click()
+    await page.getByLabel('이름', { exact: true }).fill(name)
+    await page.getByRole('button', { name: '저장' }).click()
+    await expect(page.getByRole('button', { name: name, exact: true })).toBeVisible()
+  }
+  await page.getByRole('button', { name: '시작' }).click()
+  await playMoves(page, ['a2', 'a1'])
+  await tap(page, 'b1')
+  await page.getByRole('button', { name: '한 판 더' }).click()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByTestId('stone-b')).toHaveCount(0)
+  await playMoves(page, ['c3'])
+  await page.getByRole('link', { name: '홈' }).click()
+  await expect(page.getByRole('button', { name: /이어 두기/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /우리 집 순위/ })).toBeVisible()
+  const box = (await page.getByRole('button', { name: '대국하기' }).boundingBox())!
+  expect(box.y + box.height).toBeLessThanOrEqual(600)
+})

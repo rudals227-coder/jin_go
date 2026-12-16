@@ -111,3 +111,11 @@ it('hides the ranking with no counted games', async () => {
   await screen.findByRole('button', { name: '대국하기' })
   expect(screen.queryByText(/우리 집 순위/)).toBeNull()
 })
+
+it('hides the ranking when only deleted players have games', async () => {
+  await family()
+  await addGameRecord({ setup: setupOf('gone-1', 'gone-2'), moves: [], winner: 1, reason: 'capture', playedAt: 1 })
+  renderHome()
+  await screen.findByRole('button', { name: '대국하기' })
+  expect(screen.queryByText(/우리 집 순위/)).toBeNull()
+})

@@ -56,3 +56,10 @@ it('empty state', async () => {
   expect(await screen.findByText('아직 끝난 대국이 없어요')).toBeTruthy()
   expect(screen.queryByRole('table')).toBeNull()
 })
+
+it('games of deleted players alone show the empty state', async () => {
+  await family()
+  await win('gone-1', 'gone-2')
+  renderRecords()
+  expect(await screen.findByText('아직 끝난 대국이 없어요')).toBeTruthy()
+})

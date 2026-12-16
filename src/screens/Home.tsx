@@ -28,6 +28,8 @@ export default function Home() {
 
   if (!ready) return null
 
+  const ranked = rankProfiles(profiles, totals)
+
   const resumeLine = (g: CurrentGame) => {
     const { blackProfileId: b, whiteProfileId: w, size } = g.setup
     const where = `${size}줄 · ${g.moves.length + 1}수째`
@@ -56,10 +58,10 @@ export default function Home() {
         </span>
       </div>
       <p className="hero-title">바둑 두자!</p>
-      {Object.values(totals).some(t => t.wins > 0) ? (
+      {ranked.some(r => r.tally.wins > 0) ? (
         <button type="button" className="rank-card" aria-label="우리 집 순위 보기" onClick={() => navigate('/records')}>
           <span className="rank-title">🏆 우리 집 순위 <span aria-hidden>›</span></span>
-          <RankList rows={rankProfiles(profiles, totals)} />
+          <RankList rows={ranked} />
         </button>
       ) : null}
       <nav className="menu">

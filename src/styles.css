@@ -194,6 +194,8 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .rank-tally { font-weight: 800; font-variant-numeric: tabular-nums; }
 .rank-tally small { font-weight: 500; color: #78716c; font-size: 0.9em; }
 .home .hero-board { width: min(160px, 22dvh); height: min(160px, 22dvh); }
+/* On short screens (phones, notch insets) the ranking matters more than the picture: keep 대국하기 on screen. */
+@media (max-height: 760px) { .home:has(.rank-card) .hero { display: none; } }
 
 /* ---- family records ---- */
 .rec-card { background: #fff; border-radius: 18px; padding: 12px 14px; border: 1px solid var(--line); }

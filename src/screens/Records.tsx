@@ -13,10 +13,10 @@ export default function Records() {
   useEffect(() => { void familyRecords().then(setRec) }, [])
   if (!ready || !rec) return null
 
-  const anyGame = Object.values(rec.totals).some(t => t.wins > 0)
   // Rows and columns in ranking order, so the strongest player reads first.
   const ranked = rankProfiles(profiles, rec.totals)
   const people = ranked.map(r => r.profile)
+  const anyGame = ranked.some(r => r.tally.wins > 0)
 
   const cell = (t: Tally) => {
     const cls = (mine: number, theirs: number) => (mine > theirs ? 'win' : mine < theirs ? 'loss' : undefined)
