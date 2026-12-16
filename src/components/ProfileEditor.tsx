@@ -20,12 +20,16 @@ export function ProfileEditor({ editor, used, onClose, onSaved }: {
   const [startAvatar] = useState(initial?.avatar ?? AVATARS.find(a => !used.includes(a)) ?? AVATARS[0])
   const [avatar, setAvatar] = useState(startAvatar)
   const [error, setError] = useState<string | null>(null)
+  // Blocks a second tap on 저장 from creating the profile twice.
+  const [saving, setSaving] = useState(false)
   const changed = name !== (initial?.name ?? '') || avatar !== startAvatar
   // A tap outside only closes an untouched sheet, so a stray tap (e.g. to hide the keyboard) loses nothing.
   const onBackdrop = () => { if (!changed) onClose() }
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
+    if (saving) return
+    setSaving(true)
     try {
       let created: Profile | null = null
       if (initial) {
@@ -35,7 +39,7 @@ export function ProfileEditor({ editor, used, onClose, onSaved }: {
         created = await createProfile(name, avatar)
       }
       await onSaved(created)
-    } catch (err) { setError(errorText(err)) }
+    } catch (err) { setError(errorText(err)); setSaving(false) }
   }
 
   return (
@@ -54,7 +58,7 @@ export function ProfileEditor({ editor, used, onClose, onSaved }: {
         {error ? <p className="error" role="alert">{error}</p> : null}
         <div className="row">
           <button type="button" onClick={onClose}>취소</button>
-          <button type="submit" className="primary">저장</button>
+          <button type="submit" className="primary" disabled={saving}>저장</button>
         </div>
       </form>
     </div>

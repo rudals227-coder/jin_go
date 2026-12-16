@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import { db, type GameSetup as Setup } from '../lib/storage/db'
 import { createProfile, getAppSettings, loadCurrentGame, updateAppSettings } from '../lib/storage/repo'
 import { ProfileProvider } from '../state/ProfileContext'
@@ -8,12 +8,17 @@ import GameSetup from './GameSetup'
 
 beforeEach(() => db.delete().then(() => db.open()))
 
+function Play() {
+  const navigate = useNavigate()
+  return <><p>PLAY</p><button type="button" onClick={() => navigate(-1)}>BACK</button></>
+}
+
 const renderSetup = () => render(
   <ProfileProvider>
     <MemoryRouter initialEntries={['/game/new']}>
       <Routes>
         <Route path="/game/new" element={<GameSetup />} />
-        <Route path="/game/play" element={<p>PLAY</p>} />
+        <Route path="/game/play" element={<Play />} />
       </Routes>
     </MemoryRouter>
   </ProfileProvider>,
@@ -158,4 +163,15 @@ it('has no dropdowns', async () => {
   const { container } = renderSetup()
   await screen.findByRole('button', { name: '시작' })
   expect(container.querySelector('select')).toBeNull()
+})
+
+it('a double tap on 시작 starts the game once', async () => {
+  const user = userEvent.setup()
+  await twoProfiles()
+  renderSetup()
+  await pickBoth(user)
+  await user.dblClick(start())
+  await screen.findByText('PLAY')
+  await user.click(screen.getByRole('button', { name: 'BACK' }))
+  expect(await screen.findByRole('heading', { name: '대국 준비' })).toBeTruthy()
 })

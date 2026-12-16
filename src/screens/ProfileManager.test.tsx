@@ -117,3 +117,14 @@ it('a backdrop tap closes an untouched editor', async () => {
   await user.click(screen.getByTestId('sheet-backdrop'))
   expect(screen.queryByRole('button', { name: '저장' })).toBeNull()
 })
+
+it('a double tap on 저장 creates one profile', async () => {
+  const user = userEvent.setup()
+  renderManager()
+  await user.click(await screen.findByRole('button', { name: /추가/ }))
+  await user.type(screen.getByLabelText('이름'), '아이')
+  await user.dblClick(screen.getByRole('button', { name: '저장' }))
+  await screen.findByRole('button', { name: '아이' })
+  await vi.waitFor(async () => expect(await listProfiles()).toHaveLength(1))
+  expect(await listProfiles()).toHaveLength(1)
+})

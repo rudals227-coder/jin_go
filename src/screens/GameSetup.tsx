@@ -24,6 +24,8 @@ export default function GameSetup() {
   const navigate = useNavigate()
   const [form, setForm] = useState<Form | null>(null)
   const [adding, setAdding] = useState(false)
+  // Blocks a second tap (children double-tap) from saving and navigating twice.
+  const [starting, setStarting] = useState(false)
 
   useEffect(() => {
     if (!ready || form) return
@@ -53,7 +55,8 @@ export default function GameSetup() {
     : { handicap: true })
 
   const start = async () => {
-    if (!black || !white) return
+    if (!black || !white || starting) return
+    setStarting(true)
     const setup: Setup = {
       kind: 'capture', size, blackProfileId: black.id, whiteProfileId: white.id,
       targets: { ...picks.targets }, allowUndo: form.allowUndo, display: form.display,
@@ -149,7 +152,7 @@ export default function GameSetup() {
       </section>
 
       {both ? null : <p className="hint center">2명을 골라 주세요</p>}
-      <button type="button" className="primary big start" disabled={!both} onClick={start}>시작</button>
+      <button type="button" className="primary big start" disabled={!both || starting} onClick={start}>시작</button>
 
       {adding ? (
         <ProfileEditor editor={{ kind: 'add' }} used={profiles.map(p => p.avatar)} onClose={() => setAdding(false)}
