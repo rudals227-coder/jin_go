@@ -40,9 +40,15 @@ test('two profiles play a 5x5 capture game to the end and see the result', async
   await startGame(page)
   await playMoves(page, ['a2', 'a1'])
   await tap(page, 'b1')
-  await expect(page.getByText('아이 승리!')).toBeVisible()
-  await expect(page.getByText('돌 1개를 따냈어요')).toBeVisible()
+  await expect(page.getByText('아이 승리!')).toHaveCount(2)
+  await expect(page.getByText('돌 1개를 따냈어요')).toHaveCount(2)
   await expect(page.getByTestId('scoreboard')).toContainText('아이 1 : 0 아빠')
+  await page.getByRole('button', { name: '홈으로' }).click()
+  const ranking = page.getByRole('button', { name: /우리 집 순위/ })
+  await expect(ranking).toContainText('아이')
+  await expect(ranking).toContainText('1승 0패')
+  await ranking.click()
+  await expect(page.getByRole('heading', { name: '가족 전적' })).toBeVisible()
 })
 
 test('resumes an unfinished game after reload', async ({ page }) => {
