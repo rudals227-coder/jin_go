@@ -218,3 +218,24 @@ for (const [device, width, height] of [['iPad', 1080, 810], ['iPad mini', 1133, 
     }
   })
 }
+
+test('only an app opened sideways starts blank and then appears', async ({ page }) => {
+  const root = page.locator('#root')
+  const animation = () => root.evaluate(el => getComputedStyle(el).animationName)
+  const home = page.getByRole('button', { name: '대국하기' })
+  await page.goto('/')
+  await expect(home).toBeVisible()
+  expect(await animation()).toBe('none')
+
+  await page.setViewportSize({ width: 1080, height: 810 })
+  await page.reload()
+  await expect.poll(animation).toBe('appear')
+  await expect(root).toHaveCSS('opacity', '1')
+
+  // Turning the iPad later blanks nothing.
+  await expect.poll(animation).toBe('none')
+  await page.setViewportSize({ width: 810, height: 1080 })
+  await page.setViewportSize({ width: 1080, height: 810 })
+  expect(await animation()).toBe('none')
+  await expect(home).toBeVisible()
+})

@@ -7,6 +7,8 @@ import './styles.css'
 
 installAudioUnlock()
 void requestPersist()
+// Ends the .launching state from index.html (styles.css), so turning the iPad later blanks nothing.
+setTimeout(() => document.documentElement.classList.remove('launching'), 1000)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
