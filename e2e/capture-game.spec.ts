@@ -248,3 +248,21 @@ test('✕ on home ends the game in progress', async ({ page }) => {
   await expect(page.getByRole('button', { name: /이어 두기/ })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /우리 집 순위/ })).toHaveCount(0)
 })
+
+// A real iPad asks for desktop sites: it calls itself a Mac and has no window.orientation, and its
+// screen.orientation.angle is 0 in landscape and 90 in portrait.
+test('stays portrait on an iPad that presents itself as a Mac', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'orientation', { value: undefined })
+    Object.defineProperty(navigator, 'platform', { value: 'MacIntel' })
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 })
+  })
+  await startGame(page)
+  const turned = page.getByTestId('turn')
+  await expect(turned).toHaveAttribute('data-turn', '0')
+  await page.setViewportSize({ width: 1080, height: 810 })
+  await expect(turned).toHaveAttribute('data-turn', '270')
+  await tapTurned(page, 3, 0, 270, 'stone-b')
+  await page.setViewportSize({ width: 810, height: 1080 })
+  await expect(turned).toHaveAttribute('data-turn', '0')
+})

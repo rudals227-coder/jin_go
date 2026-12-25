@@ -23,9 +23,22 @@ export function toggleLock(s: ScreenTurn, deviceAngle: number): ScreenTurn {
   return s.locked ? { turn: shown, locked: false } : { turn: norm(shown + deviceAngle), locked: true }
 }
 
-// window.orientation first: Apple documents its direction (90 = turned counterclockwise), while the zero
-// point of WebKit's screen.orientation.angle depends on which way it thinks the device is naturally held.
-const readAngle = () => (window as { orientation?: number }).orientation ?? screen.orientation?.angle ?? 0
+// The same directions as window.orientation, from WebKit's WebPageProxy::toScreenOrientationType.
+const TYPE_ANGLE: Record<string, number> = {
+  'portrait-primary': 0, 'landscape-primary': 90, 'portrait-secondary': 180, 'landscape-secondary': 270,
+}
+
+/**
+ * 0 when the device is held upright, 90 when turned counterclockwise.
+ * iPads present themselves as Macs and then lack window.orientation. Their screen.orientation.angle is
+ * no substitute (it counts from landscape), but its type is. Computers have neither and never turn.
+ */
+export function deviceAngle(): number {
+  if (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) {
+    return TYPE_ANGLE[screen.orientation?.type] ?? (innerWidth > innerHeight ? 90 : 0)
+  }
+  return (window as { orientation?: number }).orientation ?? 0
+}
 
 const EVENTS = ['resize', 'orientationchange']
 function subscribe(onChange: () => void) {
@@ -38,5 +51,5 @@ function subscribe(onChange: () => void) {
 }
 
 export function useDeviceAngle(): number {
-  return useSyncExternalStore(subscribe, readAngle)
+  return useSyncExternalStore(subscribe, deviceAngle)
 }
