@@ -204,3 +204,12 @@ it('a new profile is seated even if the profile list cannot be reloaded', async 
   expect(screen.queryByRole('button', { name: '저장' })).toBeNull()
   vi.restoreAllMocks()
 })
+
+it('starts a 13-line game with a goal of 5', async () => {
+  const user = userEvent.setup()
+  await twoProfiles()
+  renderSetup()
+  await pickBoth(user)
+  await user.click(screen.getByRole('button', { name: '13줄' }))
+  expect((await startAndLoad(user)).setup).toMatchObject({ size: 13, targets: { 1: 5, 2: 5 } })
+})

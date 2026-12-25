@@ -10,6 +10,11 @@ describe('coords', () => {
   it('round-trips labels', () => {
     expect(pointToLabel({ x: 2, y: 1 }, 7)).toBe('c6');
   });
+  it('labels a 13-line board up to m13', () => {
+    expect(parsePoint('m13', 13)).toEqual({ x: 12, y: 0 });
+    expect(parsePoint('j10', 13)).toEqual({ x: 9, y: 3 });
+    expect(pointToLabel({ x: 12, y: 12 }, 13)).toBe('m1');
+  });
   it('rejects out-of-range labels', () => {
     expect(() => parsePoint('f1', 5)).toThrow();
   });

@@ -4,7 +4,7 @@ async function tap(page: Page, label: string, size = 5) {
   const box = (await page.getByTestId('board').boundingBox())!
   const cell = box.width / (size + 0.2)
   const offset = cell * 0.6
-  const x = 'abcdefghi'.indexOf(label[0])
+  const x = 'abcdefghijklm'.indexOf(label[0])
   const y = size - Number(label.slice(1))
   await page.mouse.click(box.x + offset + x * cell, box.y + offset + y * cell)
 }
@@ -104,6 +104,23 @@ test('game setup has no dropdowns and board tiles set the goal', async ({ page }
   await page.getByRole('button', { name: '7줄' }).click()
   await page.getByRole('button', { name: '시작' }).click()
   await expect(page.getByText('7줄 · 2개 따내면 승리')).toBeVisible()
+})
+
+test('plays on a 13-line board from corner to corner', async ({ page }) => {
+  await openSetupWithTwo(page)
+  await page.getByRole('button', { name: '13줄' }).click()
+  await page.getByRole('button', { name: '시작' }).click()
+  await expect(page.getByText('13줄 · 5개 따내면 승리')).toBeVisible()
+  await tap(page, 'a2', 13)
+  await tap(page, 'a1', 13)
+  await expect(page.getByTestId('stone-w')).toHaveCount(1)
+  await tap(page, 'b1', 13)
+  await expect(page.getByTestId('stone-w')).toHaveCount(0)
+  await expect(page.getByRole('img', { name: '따낸 돌 1 / 5' })).toBeVisible()
+  await tap(page, 'm13', 13)
+  await tap(page, 'm1', 13)
+  await expect(page.getByTestId('stone-w')).toHaveCount(1)
+  await expect(page.getByTestId('stone-b')).toHaveCount(3)
 })
 
 test('old start address opens home', async ({ page }) => {

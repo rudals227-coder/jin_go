@@ -12,7 +12,7 @@ import {
 } from '../game/setupRules'
 import { useProfiles } from '../state/ProfileContext'
 
-const SIZES: BoardSize[] = [5, 7, 9]
+const SIZES: BoardSize[] = [5, 7, 9, 13]
 
 interface Form {
   size: BoardSize; picks: Picks; handicap: boolean

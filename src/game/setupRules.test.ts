@@ -15,6 +15,7 @@ it('defaults per board', () => {
   expect(defaultTarget(5)).toBe(1)
   expect(defaultTarget(7)).toBe(2)
   expect(defaultTarget(9)).toBe(3)
+  expect(defaultTarget(13)).toBe(5)
 })
 
 it('isHandicap is true when either target differs from the board default', () => {

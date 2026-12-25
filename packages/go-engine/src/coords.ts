@@ -1,6 +1,6 @@
 import type { Point } from './types';
 
-const COLUMNS = 'abcdefghi';
+const COLUMNS = 'abcdefghijklm';
 
 function assertSize(size: number): void {
   if (!Number.isInteger(size) || size < 1 || size > COLUMNS.length) {

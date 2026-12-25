@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
 import type { Cell } from '@engine'
 import { Board, type BoardProps } from './Board'
+import { boardGeometry } from './geometry'
 
 const empty = (n: number): Cell[][] => Array.from({ length: n }, () => Array<Cell>(n).fill(0))
 
@@ -108,4 +109,12 @@ describe('Board', () => {
     expect(props.onPlay).toHaveBeenCalledTimes(1)
     expect(props.onPlay).toHaveBeenCalledWith({ x: 0, y: 0 })
   })
+})
+
+it('draws the five star points of a 13-line board', () => {
+  const { svg } = setup({ size: 13, board: empty(13) })
+  const { cell, offset } = boardGeometry(13, 520)
+  const at = Array.from(svg.querySelectorAll('circle'), c =>
+    [c.getAttribute('cx'), c.getAttribute('cy')].map(v => Math.round((Number(v) - offset) / cell)))
+  expect(at).toEqual([[3, 3], [9, 3], [6, 6], [3, 9], [9, 9]])
 })

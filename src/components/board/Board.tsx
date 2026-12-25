@@ -17,6 +17,7 @@ export interface BoardProps {
 }
 
 const HOSHI: Record<number, Point[]> = {
+  13: [{ x: 3, y: 3 }, { x: 9, y: 3 }, { x: 6, y: 6 }, { x: 3, y: 9 }, { x: 9, y: 9 }],
   9: [{ x: 2, y: 2 }, { x: 6, y: 2 }, { x: 4, y: 4 }, { x: 2, y: 6 }, { x: 6, y: 6 }],
   7: [{ x: 3, y: 3 }],
 }

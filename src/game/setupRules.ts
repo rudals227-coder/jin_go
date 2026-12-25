@@ -3,13 +3,13 @@ import type { GameSetup } from '../lib/storage/db'
 
 /** Rules for picking two players, the board and capture targets on the game setup screen. */
 
-export type BoardSize = 5 | 7 | 9
+export type BoardSize = 5 | 7 | 9 | 13
 export const HANDICAP_MIN = 1
 export const HANDICAP_MAX = 10
 
 export interface Picks { black: string | null; white: string | null; targets: Record<Color, number> }
 
-const BOARD_TARGET: Record<BoardSize, number> = { 5: 1, 7: 2, 9: 3 }
+const BOARD_TARGET: Record<BoardSize, number> = { 5: 1, 7: 2, 9: 3, 13: 5 }
 
 export function defaultTarget(size: BoardSize): number {
   return BOARD_TARGET[size]

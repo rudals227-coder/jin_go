@@ -5,7 +5,7 @@ export type DisplayMode = 'auto' | 'on' | 'off';
 export interface Profile { id: string; name: string; avatar: string; createdAt: number }
 export interface ProfileSettings { profileId: string; atari: DisplayMode; liberties: DisplayMode }
 export interface GameSetup {
-  kind: 'capture'; size: 5 | 7 | 9; blackProfileId: string; whiteProfileId: string;
+  kind: 'capture'; size: 5 | 7 | 9 | 13; blackProfileId: string; whiteProfileId: string;
   targets: Record<Color, number>; allowUndo: boolean;
   display: { atari: boolean; liberties: boolean; lastMove: boolean };
 }
