@@ -14,17 +14,6 @@ body { font-family: system-ui, sans-serif; overscroll-behavior: none; }
 .atari-ring { fill: none; stroke: #e11d1d; stroke-width: 3; animation: atari-blink 0.9s ease-in-out infinite; }
 @keyframes atari-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.15; } }
 
-/* The whole app turned back to portrait on a sideways page (components/Portrait.tsx).
-   .turn holds overlays still while .turn-scroll scrolls. */
-.turn, .turn-scroll { height: 100%; }
-.turn.turned { --app-height: 100dvw; position: fixed; top: 50%; left: 50%; width: 100dvh; height: 100dvw; }
-.turned .turn-scroll { overflow: auto; }
-/* An iPad opening the app sideways shows it enlarged for a moment, so stay blank until that is over. */
-.turned.launching .turn-scroll { animation: appear 0.6s; }
-@keyframes appear { 0%, 65% { opacity: 0; } 100% { opacity: 1; } }
-/* Notch and home-bar insets are on other sides once turned, so keep clear of the largest on all sides. */
-.turned .screen { padding: calc(16px + max(env(safe-area-inset-top), env(safe-area-inset-right), env(safe-area-inset-bottom), env(safe-area-inset-left))); }
-
 :root { --ink: #1f2328; --accent: #b45309; --line: #e5e1d8; }
 body { color: var(--ink); background: #faf7f0; -webkit-tap-highlight-color: transparent; }
 button, .button-link, select, input[type="text"], input:not([type]) {
@@ -60,7 +49,7 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 /* ---- game ---- */
 .game { gap: 10px; user-select: none; -webkit-user-select: none; }
 /* The board is as wide as the height allows (top bar and two player rows take ~260px). */
-.screen.game { max-width: max(320px, min(860px, calc(var(--app-height, 100dvh) - 260px))); }
+.screen.game { max-width: max(320px, min(860px, calc(100dvh - 260px))); }
 .game-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .game-top .goal { font-size: 0.95rem; color: #57534e; font-weight: 600; text-align: center; }
 .player { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 6px 14px; border-radius: 18px; border: 2px solid var(--line); background: #fff; }

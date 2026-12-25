@@ -46,7 +46,6 @@ npx tsc -b                                        # 타입 검사만
 ## 화면을 고칠 때 지킬 점
 
 - 위쪽(백) 선수는 맞은편에 앉는다. 백 쪽 칸, 백 차례의 안내 문구, 위쪽 결과 카드는 `flipped` 클래스로 180° 돌린다. 버튼은 아래쪽에만 둔다.
-- 앱 전체가 항상 세로다(`src/lib/portrait.ts`, `components/Portrait.tsx`). iPad 웹앱은 회전 잠금을 쓸 수 없고 manifest의 `orientation`도 무시되므로, 페이지가 가로가 되면 앱을 반대로 돌린다. 돌린 동안 `getBoundingClientRect`는 페이지 기준 값이라 바둑판 좌표는 `unturnPixel`로 되돌리고, 앱의 높이는 `100dvh` 대신 `--app-height`를 쓴다. 실제 iPad는 자신을 Mac으로 소개하고 `window.orientation`이 없으므로 e2e의 `likeRealIpad`로도 확인한다.
 - 아이들이 버튼을 두 번 누르므로, 저장이나 화면 이동을 하는 버튼은 두 번째 탭을 막는다(`starting`, `leaving` 상태 참고).
 - VoiceOver를 고려한다. 결과 카드가 두 장이지만 위쪽은 `aria-hidden`이라 한 번만 읽힌다. 테스트도 접근성 이름으로 요소를 찾는다.
 - 화면 문구는 한국어이고, 이름 뒤 조사는 `src/lib/korean.ts`의 `josa()`로 붙인다.

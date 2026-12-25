@@ -159,7 +159,9 @@ test('on a phone the main button stays on screen with five players, a ranking an
 // The two result cards are taller than a Split View pane; the overlay must scroll, not clip the top card.
 test('on a short screen (Split View) the top result card can be read in full', async ({ page }) => {
   await startGame(page)
-  await page.setViewportSize({ width: 470, height: 480 })
+  await page.setViewportSize({ width: 500, height: 480 })
+  // The board takes its new size a frame later; tapping before that would miss the point.
+  await expect.poll(async () => (await page.getByTestId('board').boundingBox())!.width).toBeLessThan(500)
   await playMoves(page, ['a2', 'a1'])
   await tap(page, 'b1')
   const top = page.getByTestId('result-card').first()
@@ -179,21 +181,6 @@ for (const [name, path] of [['home', '/#/home'], ['game', null]] as const) {
   })
 }
 
-/** Taps the point (x, y) of a 5x5 board shown turned clockwise, and checks the stone appears under the finger. */
-async function tapTurned(page: Page, x: number, y: number, turn: number, stone: 'stone-b' | 'stone-w') {
-  const box = (await page.getByTestId('board').boundingBox())!
-  const cell = box.width / 5.2
-  const dx = (x - 2) * cell
-  const dy = (y - 2) * cell
-  const rad = turn * Math.PI / 180
-  const px = box.x + box.width / 2 + dx * Math.cos(rad) - dy * Math.sin(rad)
-  const py = box.y + box.height / 2 + dx * Math.sin(rad) + dy * Math.cos(rad)
-  await page.mouse.click(px, py)
-  const seen = (await page.getByTestId(stone).last().boundingBox())!
-  expect(Math.abs(seen.x + seen.width / 2 - px)).toBeLessThan(3)
-  expect(Math.abs(seen.y + seen.height / 2 - py)).toBeLessThan(3)
-}
-
 test('✕ on home ends the game in progress', async ({ page }) => {
   await startGame(page)
   await playMoves(page, ['c3'])
@@ -205,76 +192,4 @@ test('✕ on home ends the game in progress', async ({ page }) => {
   await expect(page.getByRole('button', { name: '대국하기' })).toBeVisible()
   await expect(page.getByRole('button', { name: /이어 두기/ })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /우리 집 순위/ })).toHaveCount(0)
-})
-
-// A real iPad asks for desktop sites: it calls itself a Mac and has no window.orientation, and its
-// screen.orientation.angle is 0 in landscape and 90 in portrait.
-async function likeRealIpad(page: Page) {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, 'orientation', { value: undefined })
-    Object.defineProperty(navigator, 'platform', { value: 'MacIntel' })
-    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 })
-    Object.defineProperty(navigator, 'userAgent', { value:
-      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)' })
-  })
-}
-const LANDSCAPE = { width: 1080, height: 810 }
-const PORTRAIT = { width: 810, height: 1080 }
-
-for (const real of [true, false]) {
-  test(`every screen stays portrait when the iPad turns (${real ? 'desktop site' : 'mobile site'})`, async ({ page }) => {
-    if (real) await likeRealIpad(page)
-    const turned = page.getByTestId('turn')
-    const stays = async () => {
-      await expect(turned).toHaveAttribute('data-turn', '0')
-      await page.setViewportSize(LANDSCAPE)
-      await expect(turned).toHaveAttribute('data-turn', '270')
-      // Laid out as a portrait page: long side along the app's own vertical.
-      expect(await turned.evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight])).toEqual([810, 1080])
-      await page.setViewportSize(PORTRAIT)
-      await expect(turned).toHaveAttribute('data-turn', '0')
-    }
-    await page.goto('/')
-    await stays()
-    await openSetupWithTwo(page)
-    await stays()
-    await page.getByRole('button', { name: '시작' }).click()
-    await expect(page.getByTestId('board')).toBeVisible()
-    await stays()
-  })
-
-  test(`opened sideways, the app is portrait and can be used all the way (${real ? 'desktop site' : 'mobile site'})`, async ({ page }) => {
-    if (real) await likeRealIpad(page)
-    await page.setViewportSize(LANDSCAPE)
-    await startGame(page)
-    await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '270')
-    await expect.poll(async () => (await page.getByTestId('board').boundingBox())!.width).toBeGreaterThan(700)
-    await tapTurned(page, 0, 3, 270, 'stone-b')
-    await tapTurned(page, 0, 4, 270, 'stone-w')
-    await tapTurned(page, 1, 4, 270, 'stone-b')
-    await page.getByRole('button', { name: '홈으로' }).click()
-    await expect(page.getByRole('link', { name: /우리 집 순위/ })).toBeVisible()
-    await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '270')
-  })
-}
-
-test('only an app opened sideways starts hidden and then appears', async ({ page }) => {
-  const content = page.locator('.turn-scroll')
-  const animation = () => content.evaluate(el => getComputedStyle(el).animationName)
-  await page.goto('/')
-  await expect(page.getByRole('button', { name: '대국하기' })).toBeVisible()
-  expect(await animation()).toBe('none')
-
-  await page.setViewportSize(LANDSCAPE)
-  await page.reload()
-  await expect.poll(animation).toBe('appear')
-  await expect(content).toHaveCSS('opacity', '1')
-
-  // Turning the iPad later does not hide anything.
-  await expect.poll(animation).toBe('none')
-  await page.setViewportSize(PORTRAIT)
-  await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '0')
-  await page.setViewportSize(LANDSCAPE)
-  await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '270')
-  expect(await animation()).toBe('none')
 })

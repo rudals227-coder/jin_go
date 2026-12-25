@@ -118,18 +118,3 @@ it('draws the five star points of a 13-line board', () => {
     [c.getAttribute('cx'), c.getAttribute('cy')].map(v => Math.round((Number(v) - offset) / cell)))
   expect(at).toEqual([[3, 3], [9, 3], [6, 6], [3, 9], [9, 9]])
 })
-
-it.each([[90, 'landscape-secondary'], [270, 'landscape-primary']])('a tap lands on the point under the finger when turned %i degrees', (turn, type) => {
-  vi.stubGlobal('navigator', { userAgent: 'Macintosh', maxTouchPoints: 5 })
-  vi.stubGlobal('screen', { orientation: { type } })
-  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1080)
-  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(810)
-  const { props, svg } = setup()
-  const { cell, offset } = boardGeometry(5, 520)
-  // Where the point (3, 0) is seen once the board is turned clockwise about its centre.
-  const dx = offset + 3 * cell - 260
-  const dy = offset - 260
-  const rad = turn * Math.PI / 180
-  tap(svg, 260 + dx * Math.cos(rad) - dy * Math.sin(rad), 260 + dx * Math.sin(rad) + dy * Math.cos(rad))
-  expect(props.onPlay).toHaveBeenCalledWith({ x: 3, y: 0 })
-})

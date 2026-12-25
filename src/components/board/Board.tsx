@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Cell, Color, Point } from '@engine'
-import { usePortraitTurn } from '../../lib/portrait'
-import { boardGeometry, pointFromPixel, unturnPixel } from './geometry'
+import { boardGeometry, pointFromPixel } from './geometry'
 import {
   initialInteraction, onPointerCancel, onPointerMove, onPointerUp, type InteractionState,
 } from './interaction'
@@ -25,7 +24,6 @@ const HOSHI: Record<number, Point[]> = {
 
 export function Board(props: BoardProps) {
   const { size, board, toPlay, lastMove, atariGroups = [], libertyPoints = [], illegalAt, doubleTap, disabled } = props
-  const turn = usePortraitTurn()
   const wrapRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const [width, setWidth] = useState(520)
@@ -36,9 +34,7 @@ export function Board(props: BoardProps) {
   useLayoutEffect(() => {
     const el = wrapRef.current
     if (!el) return
-    const rect = el.getBoundingClientRect()
-    // Seen from the page, a board turned a quarter has its width along the vertical.
-    const now = turn ? rect.height : rect.width
+    const now = el.getBoundingClientRect().width
     if (now) setWidth(now)
     const ro = new ResizeObserver((entries) => {
       const w = entries[0]?.contentRect.width
@@ -46,8 +42,6 @@ export function Board(props: BoardProps) {
     })
     ro.observe(el)
     return () => ro.disconnect()
-    // Later size changes, turns included, come through the observer.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const { cell, offset } = boardGeometry(size, width)
@@ -56,8 +50,7 @@ export function Board(props: BoardProps) {
 
   const pointOf = (e: React.PointerEvent) => {
     const rect = svgRef.current!.getBoundingClientRect()
-    const [x, y] = unturnPixel(e.clientX - rect.left, e.clientY - rect.top, width, turn)
-    return pointFromPixel(x, y, size, width)
+    return pointFromPixel(e.clientX - rect.left, e.clientY - rect.top, size, width)
   }
   const isEmpty = (p: Point | null) => !!p && board[p.y][p.x] === 0
 
