@@ -72,6 +72,7 @@ export async function deleteProfile(id: string): Promise<void> {
 export const DEFAULT_SETTINGS: AppSettings = {
   id: 'app', sound: true, doubleTap: false, installGuideDismissed: false,
   lastProfileId: null, lastGameSetup: null,
+  screenTurn: { turn: 0, locked: true },
 };
 
 export async function getAppSettings(): Promise<AppSettings> {

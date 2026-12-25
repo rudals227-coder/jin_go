@@ -159,7 +159,7 @@ test('on a phone the main button stays on screen with five players, a ranking an
 // The two result cards are taller than a Split View pane; the overlay must scroll, not clip the top card.
 test('on a short screen (Split View) the top result card can be read in full', async ({ page }) => {
   await startGame(page)
-  await page.setViewportSize({ width: 500, height: 480 })
+  await page.setViewportSize({ width: 470, height: 480 })
   await playMoves(page, ['a2', 'a1'])
   await tap(page, 'b1')
   const top = page.getByTestId('result-card').first()
@@ -178,6 +178,63 @@ for (const [name, path] of [['home', '/#/home'], ['game', null]] as const) {
     expect(sh).toBeLessThanOrEqual(ih)
   })
 }
+
+/** Taps the point (x, y) of a 5x5 board shown turned clockwise, and checks the stone appears under the finger. */
+async function tapTurned(page: Page, x: number, y: number, turn: number, stone: 'stone-b' | 'stone-w') {
+  const box = (await page.getByTestId('board').boundingBox())!
+  const cell = box.width / 5.2
+  const dx = (x - 2) * cell
+  const dy = (y - 2) * cell
+  const rad = turn * Math.PI / 180
+  const px = box.x + box.width / 2 + dx * Math.cos(rad) - dy * Math.sin(rad)
+  const py = box.y + box.height / 2 + dx * Math.sin(rad) + dy * Math.cos(rad)
+  await page.mouse.click(px, py)
+  const seen = (await page.getByTestId(stone).last().boundingBox())!
+  expect(Math.abs(seen.x + seen.width / 2 - px)).toBeLessThan(3)
+  expect(Math.abs(seen.y + seen.height / 2 - py)).toBeLessThan(3)
+}
+
+test('the game can be turned a quarter at a time and still plays under the finger', async ({ page }) => {
+  await startGame(page)
+  const turned = page.getByTestId('turn')
+  for (const [i, turn] of [90, 180, 270].entries()) {
+    await page.getByRole('button', { name: '화면 돌리기' }).click()
+    await expect(turned).toHaveAttribute('data-turn', String(turn))
+    // Everything stays on screen: nothing to scroll, both players visible.
+    // The board takes its new size a frame after the turn, hence the retry.
+    await expect(async () => {
+      for (const id of ['player-black', 'player-white', 'board']) {
+        const b = (await page.getByTestId(id).boundingBox())!
+        expect(b.x).toBeGreaterThanOrEqual(0)
+        expect(b.y).toBeGreaterThanOrEqual(0)
+        expect(b.x + b.width).toBeLessThanOrEqual(810)
+        expect(b.y + b.height).toBeLessThanOrEqual(1080)
+      }
+    }).toPass({ timeout: 3000 })
+    await tapTurned(page, i + 1, 0, turn, i % 2 ? 'stone-w' : 'stone-b')
+  }
+})
+
+test('the game stays portrait when the iPad turns, until it is unlocked', async ({ page }) => {
+  await startGame(page)
+  const turned = page.getByTestId('turn')
+  await expect(page.getByRole('button', { name: '화면 고정' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(turned).toHaveAttribute('data-turn', '0')
+  await page.setViewportSize({ width: 1080, height: 810 })
+  await expect(turned).toHaveAttribute('data-turn', '270')
+  await tapTurned(page, 3, 0, 270, 'stone-b')
+  await page.getByRole('button', { name: '화면 고정' }).click()
+  await page.setViewportSize({ width: 810, height: 1080 })
+  await expect(turned).toHaveAttribute('data-turn', '270')
+})
+
+test('a game opened on a sideways iPad is portrait too, with the board at full size', async ({ page }) => {
+  await page.setViewportSize({ width: 1080, height: 810 })
+  await startGame(page)
+  await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '270')
+  await expect.poll(async () => (await page.getByTestId('board').boundingBox())!.width).toBeGreaterThan(700)
+  await tapTurned(page, 3, 0, 270, 'stone-b')
+})
 
 test('✕ on home ends the game in progress', async ({ page }) => {
   await startGame(page)
