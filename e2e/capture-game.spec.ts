@@ -257,3 +257,24 @@ for (const real of [true, false]) {
     await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '270')
   })
 }
+
+test('only an app opened sideways starts hidden and then appears', async ({ page }) => {
+  const content = page.locator('.turn-scroll')
+  const animation = () => content.evaluate(el => getComputedStyle(el).animationName)
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: '대국하기' })).toBeVisible()
+  expect(await animation()).toBe('none')
+
+  await page.setViewportSize(LANDSCAPE)
+  await page.reload()
+  await expect.poll(animation).toBe('appear')
+  await expect(content).toHaveCSS('opacity', '1')
+
+  // Turning the iPad later does not hide anything.
+  await expect.poll(animation).toBe('none')
+  await page.setViewportSize(PORTRAIT)
+  await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '0')
+  await page.setViewportSize(LANDSCAPE)
+  await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '270')
+  expect(await animation()).toBe('none')
+})

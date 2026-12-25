@@ -19,6 +19,9 @@ body { font-family: system-ui, sans-serif; overscroll-behavior: none; }
 .turn, .turn-scroll { height: 100%; }
 .turn.turned { --app-height: 100dvw; position: fixed; top: 50%; left: 50%; width: 100dvh; height: 100dvw; }
 .turned .turn-scroll { overflow: auto; }
+/* An iPad opening the app sideways shows it enlarged for a moment, so stay blank until that is over. */
+.turned.launching .turn-scroll { animation: appear 0.6s; }
+@keyframes appear { 0%, 65% { opacity: 0; } 100% { opacity: 1; } }
 /* Notch and home-bar insets are on other sides once turned, so keep clear of the largest on all sides. */
 .turned .screen { padding: calc(16px + max(env(safe-area-inset-top), env(safe-area-inset-right), env(safe-area-inset-bottom), env(safe-area-inset-left))); }
 
