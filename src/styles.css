@@ -81,6 +81,26 @@ button.big { width: 100%; min-height: 64px; font-size: 1.3rem; }
 .flipped { transform: rotate(180deg); }
 .illegal-msg.flipped { transform: translateX(-50%) rotate(180deg); }
 
+/* Sideways iPad: the players sit along the long sides, so their rows go beside the board, each at that
+   player's right hand, and the board gets the full height. Squarer panes (Split View) have no room for this. */
+@media (min-aspect-ratio: 5/4) {
+  .screen.game {
+    --board: min(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom),
+      100dvw - 32px - env(safe-area-inset-left) - env(safe-area-inset-right) - 2 * 122px);
+    display: grid; grid-template-columns: minmax(0, 1fr) var(--board) minmax(0, 1fr); grid-template-rows: auto 1fr;
+    gap: 12px; max-width: none;
+  }
+  .game .board-area { grid-column: 2; grid-row: 1 / -1; align-self: center; }
+  .game .player { flex-direction: column; justify-content: center; padding: 14px 8px; text-align: center; }
+  .game .player-name { overflow-wrap: anywhere; }
+  .game .cap-dots { flex-wrap: wrap; justify-content: center; }
+  .game [data-testid="player-white"] { grid-column: 1; grid-row: 1; }
+  .game [data-testid="player-black"] { grid-column: 3; grid-row: 1 / -1; align-self: end; }
+  .game .game-top { grid-column: 1; grid-row: 2; align-self: end; flex-wrap: wrap; justify-content: center; }
+  .game .game-top .goal { order: 1; flex-basis: 100%; word-break: keep-all; }
+  .game .save-failed { position: absolute; top: 8px; left: 8px; right: 8px; z-index: 2; }
+}
+
 /* ---- settings ---- */
 .back-btn { border: none; background: transparent; padding: 0 4px; color: #57534e; }
 .set-row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 0 18px; box-sizing: border-box;

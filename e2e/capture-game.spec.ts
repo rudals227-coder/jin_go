@@ -193,3 +193,28 @@ test('✕ on home ends the game in progress', async ({ page }) => {
   await expect(page.getByRole('button', { name: /이어 두기/ })).toHaveCount(0)
   await expect(page.getByRole('link', { name: /우리 집 순위/ })).toHaveCount(0)
 })
+
+// The family plays with the iPad lying sideways: the players' rows move beside the board so it can fill the height.
+for (const [device, width, height] of [['iPad', 1080, 810], ['iPad mini', 1133, 744], ['iPad 11-inch', 1180, 820]] as const) {
+  test(`${device} landscape: the board fills the height on every size`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await openSetupWithTwo(page)
+    for (const size of [5, 7, 9, 13]) {
+      await page.getByRole('button', { name: `${size}줄` }).click()
+      await page.getByRole('button', { name: '시작' }).click()
+      const box = async (id: string) => (await page.getByTestId(id).boundingBox())!
+      await expect.poll(async () => (await box('board')).width).toBeGreaterThan(height - 40)
+      const [board, white, black] = [await box('board'), await box('player-white'), await box('player-black')]
+      expect(white.x).toBeGreaterThanOrEqual(0)
+      expect(white.x + white.width).toBeLessThanOrEqual(board.x)
+      expect(black.x).toBeGreaterThanOrEqual(board.x + board.width)
+      expect(black.x + black.width).toBeLessThanOrEqual(width)
+      expect(await page.evaluate(() => [document.documentElement.scrollHeight, document.documentElement.scrollWidth]))
+        .toEqual([height, width])
+      await tap(page, `${'abcdefghijklm'[size - 1]}${size}`, size)
+      await expect(page.getByTestId('stone-b')).toHaveCount(1)
+      await page.getByRole('link', { name: '홈' }).click()
+      await page.getByRole('button', { name: '대국하기' }).click()
+    }
+  })
+}
