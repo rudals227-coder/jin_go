@@ -63,3 +63,12 @@ it('games of deleted players alone show the empty state', async () => {
   renderRecords()
   expect(await screen.findByText('아직 끝난 대국이 없어요')).toBeTruthy()
 })
+
+it('says so when the records cannot be read', async () => {
+  await family()
+  const read = vi.spyOn(db.games, 'toArray').mockRejectedValue(new Error('blocked'))
+  renderRecords()
+  expect((await screen.findByRole('alert')).textContent).toBe('전적을 불러오지 못했어요')
+  expect(screen.getByRole('link', { name: /홈/ })).toBeTruthy()
+  read.mockRestore()
+})

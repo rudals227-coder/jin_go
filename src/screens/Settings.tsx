@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { AppSettings } from '../lib/storage/db'
-import { getAppSettings, updateAppSettings } from '../lib/storage/repo'
+import { DEFAULT_SETTINGS, getAppSettings, updateAppSettings } from '../lib/storage/repo'
 
 export default function Settings() {
   const [s, setS] = useState<AppSettings | null>(null)
   const navigate = useNavigate()
   const location = useLocation()
-  useEffect(() => { void getAppSettings().then(setS) }, [])
+  useEffect(() => { void getAppSettings().catch(() => DEFAULT_SETTINGS).then(setS) }, [])
   if (!s) return null
 
   // Show the new state at once; the write follows.

@@ -54,3 +54,10 @@ it('back goes home when settings was the first page', async () => {
   await user.click(await screen.findByRole('button', { name: /돌아가기/ }))
   expect(await screen.findByText('AT /home')).toBeTruthy()
 })
+
+it('opens with defaults when the saved settings cannot be read', async () => {
+  const read = vi.spyOn(db.appSettings, 'get').mockRejectedValue(new Error('blocked'))
+  renderSettings()
+  expect((await screen.findByRole('button', { name: /효과음/ })).getAttribute('aria-pressed')).toBe('true')
+  read.mockRestore()
+})

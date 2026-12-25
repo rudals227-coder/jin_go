@@ -10,7 +10,16 @@ const NONE: Tally = { wins: 0, losses: 0 }
 export default function Records() {
   const { profiles, ready } = useProfiles()
   const [rec, setRec] = useState<FamilyRecords | null>(null)
-  useEffect(() => { void familyRecords().then(setRec) }, [])
+  const [failed, setFailed] = useState(false)
+  useEffect(() => { familyRecords().then(setRec, () => setFailed(true)) }, [])
+  if (failed) {
+    return (
+      <main className="screen records">
+        <header className="top"><Link to="/home" className="back">← 홈</Link><h1>가족 전적</h1></header>
+        <p className="notice" role="alert">전적을 불러오지 못했어요</p>
+      </main>
+    )
+  }
   if (!ready || !rec) return null
 
   // Rows and columns in ranking order, so the strongest player reads first.

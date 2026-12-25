@@ -69,7 +69,7 @@ export async function deleteProfile(id: string): Promise<void> {
   );
 }
 
-const DEFAULT_SETTINGS: AppSettings = {
+export const DEFAULT_SETTINGS: AppSettings = {
   id: 'app', sound: true, doubleTap: false, installGuideDismissed: false,
   lastProfileId: null, lastGameSetup: null,
 };

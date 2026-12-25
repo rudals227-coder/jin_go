@@ -26,7 +26,10 @@ export default function GamePlay() {
         headToHead(game.setup.blackProfileId, game.setup.whiteProfileId), getAppSettings(),
       ])
       if (alive) setLoaded({ game, record, sound: settings.sound, doubleTap: settings.doubleTap })
-    })()
+    })().catch(() => {
+      // The saved game stays in the database; home says it could not be loaded.
+      if (alive) navigate('/home', { replace: true, state: { resumeFailed: true } })
+    })
     return () => { alive = false }
   }, [navigate, round])
 

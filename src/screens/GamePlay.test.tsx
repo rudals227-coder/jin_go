@@ -228,3 +228,11 @@ it('tells the players when a move could not be saved', async () => {
   expect((await screen.findByRole('alert')).textContent).toBe('저장하지 못했어요. 앱을 닫으면 이 판이 사라질 수 있어요')
   vi.restoreAllMocks()
 })
+
+it('goes home and keeps the saved game when it cannot be read', async () => {
+  const read = vi.spyOn(db.currentGame, 'get').mockRejectedValue(new Error('blocked'))
+  await start({}, ['c3'], false)
+  expect(await screen.findByText('HOME')).toBeTruthy()
+  read.mockRestore()
+  expect((await loadCurrentGame())?.moves).toEqual(['c3'])
+})
