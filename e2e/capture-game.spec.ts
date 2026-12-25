@@ -178,3 +178,16 @@ for (const [name, path] of [['home', '/#/home'], ['game', null]] as const) {
     expect(sh).toBeLessThanOrEqual(ih)
   })
 }
+
+test('✕ on home ends the game in progress', async ({ page }) => {
+  await startGame(page)
+  await playMoves(page, ['c3'])
+  await page.getByRole('link', { name: '홈' }).click()
+  page.on('dialog', d => d.accept())
+  await page.getByRole('button', { name: '대국 끝내기' }).click()
+  await expect(page.getByRole('button', { name: /이어 두기/ })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: '대국하기' })).toBeVisible()
+  await expect(page.getByRole('button', { name: /이어 두기/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /우리 집 순위/ })).toHaveCount(0)
+})

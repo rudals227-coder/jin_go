@@ -2,7 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { db, type GameSetup } from '../lib/storage/db'
-import { addGameRecord, createProfile, saveCurrentGame } from '../lib/storage/repo'
+import { addGameRecord, createProfile, loadCurrentGame, saveCurrentGame } from '../lib/storage/repo'
 import { ProfileProvider } from '../state/ProfileContext'
 import Home from './Home'
 
@@ -126,4 +126,22 @@ it('the ranking is a link whose list screen readers can read', async () => {
   renderHome()
   const link = await screen.findByRole('link', { name: /우리 집 순위/ })
   expect(within(link).getByRole('list').textContent).toContain('1승 0패')
+})
+
+it('✕ ends the game in progress without counting it', async () => {
+  const user = userEvent.setup()
+  const { kid, dad } = await family()
+  await saveCurrentGame(setupOf(kid.id, dad.id), ['c3'])
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  renderHome()
+  const end = await screen.findByRole('button', { name: '대국 끝내기' })
+  await user.click(end)
+  expect(await loadCurrentGame()).toBeTruthy()
+  confirm.mockReturnValue(true)
+  await user.click(end)
+  await vi.waitFor(() => expect(screen.queryByRole('button', { name: /이어 두기/ })).toBeNull())
+  expect(screen.queryByRole('button', { name: '대국 끝내기' })).toBeNull()
+  expect(await loadCurrentGame()).toBeUndefined()
+  expect(await db.games.count()).toBe(0)
+  confirm.mockRestore()
 })

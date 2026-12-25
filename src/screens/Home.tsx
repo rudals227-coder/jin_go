@@ -4,7 +4,7 @@ import InstallGuide from '../components/InstallGuide'
 import { RankList } from '../components/RankList'
 import { rankProfiles } from '../lib/records'
 import type { CurrentGame } from '../lib/storage/db'
-import { familyRecords, loadResumableGame, type Tally } from '../lib/storage/repo'
+import { clearCurrentGame, familyRecords, loadResumableGame, type Tally } from '../lib/storage/repo'
 import { useProfiles } from '../state/ProfileContext'
 
 export default function Home() {
@@ -41,6 +41,13 @@ export default function Home() {
     return `${who(b)} vs ${who(w)} · ${where}`
   }
 
+  // Only the unfinished game goes; nothing is added to the records.
+  const endGame = async () => {
+    if (!window.confirm('이 대국을 끝낼까요? 다시 이어 둘 수 없고, 승패에는 들어가지 않아요')) return
+    await clearCurrentGame()
+    setGame(null)
+  }
+
   return (
     <main className="screen home">
       <InstallGuide />
@@ -66,10 +73,13 @@ export default function Home() {
       ) : null}
       <nav className="menu">
         {game ? (
-          <button className="mbtn resume" onClick={() => navigate('/game/play')}>
-            <span className="ic" aria-hidden>▶</span>
-            <span>이어 두기<small>{resumeLine(game)}</small></span>
-          </button>
+          <div className="resume-row">
+            <button className="mbtn resume" onClick={() => navigate('/game/play')}>
+              <span className="ic" aria-hidden>▶</span>
+              <span>이어 두기<small>{resumeLine(game)}</small></span>
+            </button>
+            <button type="button" className="end-game" aria-label="대국 끝내기" onClick={endGame}>✕</button>
+          </div>
         ) : null}
         <button className="mbtn main" onClick={() => navigate('/game/new')}>대국하기</button>
       </nav>
