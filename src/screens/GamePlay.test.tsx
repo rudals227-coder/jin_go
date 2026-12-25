@@ -236,3 +236,17 @@ it('goes home and keeps the saved game when it cannot be read', async () => {
   read.mockRestore()
   expect((await loadCurrentGame())?.moves).toEqual(['c3'])
 })
+
+it('한 판 더 can be tapped again after the new game could not be saved', async () => {
+  const user = userEvent.setup()
+  await start({}, ['a2', 'a1'])
+  tap('b1')
+  const again = await screen.findByRole('button', { name: '한 판 더' })
+  const write = vi.spyOn(db.currentGame, 'put').mockRejectedValue(new Error('full'))
+  await user.click(again)
+  expect((await screen.findByRole('alert')).textContent).toBe('시작하지 못했어요. 다시 눌러 주세요')
+  write.mockRestore()
+  await user.click(again)
+  await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  expect((await loadCurrentGame())?.moves).toEqual([])
+})

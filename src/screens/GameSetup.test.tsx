@@ -213,3 +213,15 @@ it('starts a 13-line game with a goal of 5', async () => {
   await user.click(screen.getByRole('button', { name: '13줄' }))
   expect((await startAndLoad(user)).setup).toMatchObject({ size: 13, targets: { 1: 5, 2: 5 } })
 })
+
+it('start can be tapped again after the game could not be saved', async () => {
+  const user = userEvent.setup()
+  await twoProfiles()
+  renderSetup()
+  await pickBoth(user)
+  const write = vi.spyOn(db.currentGame, 'put').mockRejectedValue(new Error('full'))
+  await user.click(start())
+  expect((await screen.findByRole('alert')).textContent).toBe('시작하지 못했어요. 다시 눌러 주세요')
+  write.mockRestore()
+  await startAndLoad(user)
+})

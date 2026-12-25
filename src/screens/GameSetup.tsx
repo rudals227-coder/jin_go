@@ -4,6 +4,7 @@ import type { Color } from '@engine'
 import { Pill } from '../components/pickers'
 import { ProfileEditor } from '../components/ProfileEditor'
 import { josa } from '../lib/korean'
+import { START_FAILED } from '../lib/messages'
 import type { Profile, GameSetup as Setup } from '../lib/storage/db'
 import { clearCurrentGame, getAppSettings, MAX_PROFILES, saveCurrentGame, updateAppSettings } from '../lib/storage/repo'
 import {
@@ -29,6 +30,7 @@ export default function GameSetup() {
   const [adding, setAdding] = useState(false)
   // Blocks a second tap (children double-tap) from saving and navigating twice.
   const [starting, setStarting] = useState(false)
+  const [startFailed, setStartFailed] = useState(false)
 
   useEffect(() => {
     if (!ready || form) return
@@ -64,9 +66,15 @@ export default function GameSetup() {
       kind: 'capture', size, blackProfileId: black.id, whiteProfileId: white.id,
       targets: { ...picks.targets }, allowUndo: false, display: form.display,
     }
-    await updateAppSettings({ lastGameSetup: setup })
-    await clearCurrentGame()
-    await saveCurrentGame(setup, [])
+    try {
+      await updateAppSettings({ lastGameSetup: setup })
+      await clearCurrentGame()
+      await saveCurrentGame(setup, [])
+    } catch {
+      setStartFailed(true)
+      setStarting(false)
+      return
+    }
     navigate('/game/play')
   }
 
@@ -154,6 +162,7 @@ export default function GameSetup() {
       </section>
 
       {both ? null : <p className="hint center">2명을 골라 주세요</p>}
+      {startFailed ? <p className="notice" role="alert">{START_FAILED}</p> : null}
       <button type="button" className="primary big start" disabled={!both || starting} onClick={start}>시작</button>
 
       {adding ? (

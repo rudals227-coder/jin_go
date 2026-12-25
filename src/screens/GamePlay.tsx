@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { getGroup, samePoint, type Color, type Point } from '@engine'
 import { Board } from '../components/board/Board'
-import { illegalMessage } from '../lib/messages'
+import { illegalMessage, START_FAILED } from '../lib/messages'
 import { playSound } from '../lib/sound'
 import type { CurrentGame, GameSetup, Profile } from '../lib/storage/db'
 import { clearCurrentGame, getAppSettings, headToHead, loadResumableGame, saveCurrentGame } from '../lib/storage/repo'
@@ -46,17 +46,23 @@ export default function GamePlay() {
 const ILLEGAL_MS = 1500
 
 function Match({ game, record, sound, doubleTap, onAgain, onHome }:
-  Loaded & { onAgain(): void; onHome(): void }) {
+  Loaded & { onAgain(): Promise<void>; onHome(): void }) {
   const setup: GameSetup = game.setup
   const session = useGameSession(setup, game.moves)
   // Leave only after queued saves land, so a late clear cannot wipe the next game.
   // `leaving` blocks a second tap (children double-tap) from running the action twice.
   const [leaving, setLeaving] = useState(false)
-  const after = (go: () => void) => async () => {
+  const [againFailed, setAgainFailed] = useState(false)
+  const after = (go: () => void | Promise<void>) => async () => {
     if (leaving) return
     setLeaving(true)
     await session.whenSaved()
-    go()
+    try {
+      await go()
+    } catch {
+      setAgainFailed(true)
+      setLeaving(false)
+    }
   }
   const { profiles } = useProfiles()
   const { state, winner } = session
@@ -137,6 +143,7 @@ function Match({ game, record, sound, doubleTap, onAgain, onHome }:
       ) : null}
       {top ? null : (
         <>
+          {againFailed ? <p className="notice" role="alert">{START_FAILED}</p> : null}
           <button className="primary big" disabled={leaving} onClick={after(onAgain)}>한 판 더</button>
           <button className="big" disabled={leaving} onClick={after(onHome)}>홈으로</button>
         </>
