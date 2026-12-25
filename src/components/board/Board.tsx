@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import type { Cell, Color, Point } from '@engine'
+import { usePortraitTurn } from '../../lib/portrait'
 import { boardGeometry, pointFromPixel, unturnPixel } from './geometry'
 import {
   initialInteraction, onPointerCancel, onPointerMove, onPointerUp, type InteractionState,
@@ -12,8 +13,6 @@ export interface BoardProps {
   libertyPoints?: Point[]
   illegalAt?: Point | null
   doubleTap: boolean; disabled?: boolean
-  /** Clockwise degrees the board is shown turned by its surroundings. */
-  turn?: number
   onPlay(p: Point): void
   onStoneTap?(p: Point): void
 }
@@ -25,7 +24,8 @@ const HOSHI: Record<number, Point[]> = {
 }
 
 export function Board(props: BoardProps) {
-  const { size, board, toPlay, lastMove, atariGroups = [], libertyPoints = [], illegalAt, doubleTap, disabled, turn = 0 } = props
+  const { size, board, toPlay, lastMove, atariGroups = [], libertyPoints = [], illegalAt, doubleTap, disabled } = props
+  const turn = usePortraitTurn()
   const wrapRef = useRef<HTMLDivElement>(null)
   const svgRef = useRef<SVGSVGElement>(null)
   const [width, setWidth] = useState(520)
@@ -38,7 +38,7 @@ export function Board(props: BoardProps) {
     if (!el) return
     const rect = el.getBoundingClientRect()
     // Seen from the page, a board turned a quarter has its width along the vertical.
-    const now = turn % 180 ? rect.height : rect.width
+    const now = turn ? rect.height : rect.width
     if (now) setWidth(now)
     const ro = new ResizeObserver((entries) => {
       const w = entries[0]?.contentRect.width

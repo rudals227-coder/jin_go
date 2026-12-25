@@ -9,12 +9,9 @@ export interface GameSetup {
   targets: Record<Color, number>; allowUndo: boolean;
   display: { atari: boolean; liberties: boolean; lastMove: boolean };
 }
-/** How the game screen is turned; see src/game/screenTurn.ts. */
-export interface ScreenTurn { turn: number; locked: boolean }
 export interface AppSettings {
   id: 'app'; sound: boolean; doubleTap: boolean; installGuideDismissed: boolean;
   lastProfileId: string | null; lastGameSetup: GameSetup | null;
-  screenTurn: ScreenTurn;
 }
 export interface CurrentGame { id: 'current'; setup: GameSetup; moves: string[]; updatedAt: number }
 export interface GameRecord {

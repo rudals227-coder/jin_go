@@ -194,48 +194,6 @@ async function tapTurned(page: Page, x: number, y: number, turn: number, stone: 
   expect(Math.abs(seen.y + seen.height / 2 - py)).toBeLessThan(3)
 }
 
-test('the game can be turned a quarter at a time and still plays under the finger', async ({ page }) => {
-  await startGame(page)
-  const turned = page.getByTestId('turn')
-  for (const [i, turn] of [90, 180, 270].entries()) {
-    await page.getByRole('button', { name: '화면 돌리기' }).click()
-    await expect(turned).toHaveAttribute('data-turn', String(turn))
-    // Everything stays on screen: nothing to scroll, both players visible.
-    // The board takes its new size a frame after the turn, hence the retry.
-    await expect(async () => {
-      for (const id of ['player-black', 'player-white', 'board']) {
-        const b = (await page.getByTestId(id).boundingBox())!
-        expect(b.x).toBeGreaterThanOrEqual(0)
-        expect(b.y).toBeGreaterThanOrEqual(0)
-        expect(b.x + b.width).toBeLessThanOrEqual(810)
-        expect(b.y + b.height).toBeLessThanOrEqual(1080)
-      }
-    }).toPass({ timeout: 3000 })
-    await tapTurned(page, i + 1, 0, turn, i % 2 ? 'stone-w' : 'stone-b')
-  }
-})
-
-test('the game stays portrait when the iPad turns, until it is unlocked', async ({ page }) => {
-  await startGame(page)
-  const turned = page.getByTestId('turn')
-  await expect(page.getByRole('button', { name: '화면 고정' })).toHaveAttribute('aria-pressed', 'true')
-  await expect(turned).toHaveAttribute('data-turn', '0')
-  await page.setViewportSize({ width: 1080, height: 810 })
-  await expect(turned).toHaveAttribute('data-turn', '270')
-  await tapTurned(page, 3, 0, 270, 'stone-b')
-  await page.getByRole('button', { name: '화면 고정' }).click()
-  await page.setViewportSize({ width: 810, height: 1080 })
-  await expect(turned).toHaveAttribute('data-turn', '270')
-})
-
-test('a game opened on a sideways iPad is portrait too, with the board at full size', async ({ page }) => {
-  await page.setViewportSize({ width: 1080, height: 810 })
-  await startGame(page)
-  await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '270')
-  await expect.poll(async () => (await page.getByTestId('board').boundingBox())!.width).toBeGreaterThan(700)
-  await tapTurned(page, 3, 0, 270, 'stone-b')
-})
-
 test('✕ on home ends the game in progress', async ({ page }) => {
   await startGame(page)
   await playMoves(page, ['c3'])
@@ -251,18 +209,51 @@ test('✕ on home ends the game in progress', async ({ page }) => {
 
 // A real iPad asks for desktop sites: it calls itself a Mac and has no window.orientation, and its
 // screen.orientation.angle is 0 in landscape and 90 in portrait.
-test('stays portrait on an iPad that presents itself as a Mac', async ({ page }) => {
+async function likeRealIpad(page: Page) {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'orientation', { value: undefined })
     Object.defineProperty(navigator, 'platform', { value: 'MacIntel' })
     Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 })
+    Object.defineProperty(navigator, 'userAgent', { value:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)' })
   })
-  await startGame(page)
-  const turned = page.getByTestId('turn')
-  await expect(turned).toHaveAttribute('data-turn', '0')
-  await page.setViewportSize({ width: 1080, height: 810 })
-  await expect(turned).toHaveAttribute('data-turn', '270')
-  await tapTurned(page, 3, 0, 270, 'stone-b')
-  await page.setViewportSize({ width: 810, height: 1080 })
-  await expect(turned).toHaveAttribute('data-turn', '0')
-})
+}
+const LANDSCAPE = { width: 1080, height: 810 }
+const PORTRAIT = { width: 810, height: 1080 }
+
+for (const real of [true, false]) {
+  test(`every screen stays portrait when the iPad turns (${real ? 'desktop site' : 'mobile site'})`, async ({ page }) => {
+    if (real) await likeRealIpad(page)
+    const turned = page.getByTestId('turn')
+    const stays = async () => {
+      await expect(turned).toHaveAttribute('data-turn', '0')
+      await page.setViewportSize(LANDSCAPE)
+      await expect(turned).toHaveAttribute('data-turn', '270')
+      // Laid out as a portrait page: long side along the app's own vertical.
+      expect(await turned.evaluate((el: HTMLElement) => [el.offsetWidth, el.offsetHeight])).toEqual([810, 1080])
+      await page.setViewportSize(PORTRAIT)
+      await expect(turned).toHaveAttribute('data-turn', '0')
+    }
+    await page.goto('/')
+    await stays()
+    await openSetupWithTwo(page)
+    await stays()
+    await page.getByRole('button', { name: '시작' }).click()
+    await expect(page.getByTestId('board')).toBeVisible()
+    await stays()
+  })
+
+  test(`opened sideways, the app is portrait and can be used all the way (${real ? 'desktop site' : 'mobile site'})`, async ({ page }) => {
+    if (real) await likeRealIpad(page)
+    await page.setViewportSize(LANDSCAPE)
+    await startGame(page)
+    await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '270')
+    await expect.poll(async () => (await page.getByTestId('board').boundingBox())!.width).toBeGreaterThan(700)
+    await tapTurned(page, 0, 3, 270, 'stone-b')
+    await tapTurned(page, 0, 4, 270, 'stone-w')
+    await tapTurned(page, 1, 4, 270, 'stone-b')
+    await page.getByRole('button', { name: '홈으로' }).click()
+    await expect(page.getByRole('link', { name: /우리 집 순위/ })).toBeVisible()
+    await expect(page.getByTestId('turn')).toHaveAttribute('data-turn', '270')
+  })
+}

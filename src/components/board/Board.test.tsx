@@ -119,8 +119,12 @@ it('draws the five star points of a 13-line board', () => {
   expect(at).toEqual([[3, 3], [9, 3], [6, 6], [3, 9], [9, 9]])
 })
 
-it.each([[90, 5], [180, 5], [270, 5]])('a tap lands on the point under the finger when turned %i degrees', turn => {
-  const { props, svg } = setup({ turn })
+it.each([[90, 'landscape-secondary'], [270, 'landscape-primary']])('a tap lands on the point under the finger when turned %i degrees', (turn, type) => {
+  vi.stubGlobal('navigator', { userAgent: 'Macintosh', maxTouchPoints: 5 })
+  vi.stubGlobal('screen', { orientation: { type } })
+  vi.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(1080)
+  vi.spyOn(document.documentElement, 'clientHeight', 'get').mockReturnValue(810)
+  const { props, svg } = setup()
   const { cell, offset } = boardGeometry(5, 520)
   // Where the point (3, 0) is seen once the board is turned clockwise about its centre.
   const dx = offset + 3 * cell - 260

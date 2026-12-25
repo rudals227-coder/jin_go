@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { parsePoint } from '@engine'
 import { boardGeometry } from '../components/board/geometry'
 import { db, type GameSetup } from '../lib/storage/db'
-import { addGameRecord, createProfile, getAppSettings, loadCurrentGame, saveCurrentGame, updateAppSettings } from '../lib/storage/repo'
+import { addGameRecord, createProfile, loadCurrentGame, saveCurrentGame, updateAppSettings } from '../lib/storage/repo'
 import { ProfileProvider } from '../state/ProfileContext'
 import GamePlay from './GamePlay'
 
@@ -249,19 +249,4 @@ it('한 판 더 can be tapped again after the new game could not be saved', asyn
   await user.click(again)
   await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
   expect((await loadCurrentGame())?.moves).toEqual([])
-})
-
-it('starts locked, and remembers a turned and unlocked screen for the next game', async () => {
-  const user = userEvent.setup()
-  await start()
-  const lock = screen.getByRole('button', { name: '화면 고정' })
-  expect(lock.getAttribute('aria-pressed')).toBe('true')
-  await user.click(screen.getByRole('button', { name: '화면 돌리기' }))
-  await user.click(lock)
-  expect(screen.getByTestId('turn').getAttribute('data-turn')).toBe('90')
-  await vi.waitFor(async () => expect((await getAppSettings()).screenTurn).toEqual({ turn: 90, locked: false }))
-  cleanup()
-  await start()
-  expect(screen.getByTestId('turn').getAttribute('data-turn')).toBe('90')
-  expect(screen.getByRole('button', { name: '화면 고정' }).getAttribute('aria-pressed')).toBe('false')
 })
